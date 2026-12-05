@@ -1,0 +1,414 @@
+/* ========================================
+   DASHBOARD LAYOUT
+   ======================================== */
+.main-content.agent-dashboard {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(16px, 2.5vw, 40px);
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.agent-dashboard .agent-dashboard-content {
+  padding: 0;
+  min-width: 0;
+}
+
+@media (min-width: 769px) {
+  .agent-dashboard .agent-dashboard-content {
+    padding: var(--spacing-md);
+  }
+}
+
+/* ========================================
+   WELCOME
+   ======================================== */
+.agent-welcome {
+  margin-bottom: 24px;
+}
+
+.agent-eyebrow {
+  display: block;
+  color: var(--primary-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  margin-bottom: 10px;
+}
+
+.agent-welcome h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.25;
+  margin: 0 0 10px;
+  color: var(--text-primary);
+}
+
+.agent-welcome p,
+.agent-section-heading p,
+.agent-next-step p,
+.agent-empty-state p,
+.agent-feed-error p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ========================================
+   QUICK LINKS
+   ======================================== */
+.agent-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.agent-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  color: var(--text-primary);
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.agent-shortcuts a:hover {
+  border-color: var(--primary-color);
+  background: var(--primary-opacity);
+}
+
+.agent-shortcuts svg {
+  color: var(--primary-color);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.agent-shortcuts svg:last-child {
+  margin-left: auto;
+  font-size: 16px;
+}
+
+.agent-shortcuts span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.agent-shortcuts small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.agent-dashboard a:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   FEED OVERVIEW
+   ======================================== */
+.agent-feed-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px 0;
+  margin-bottom: 24px;
+  border-block: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.agent-feed-summary strong {
+  color: var(--text-primary);
+  font-size: 20px;
+  margin-right: 5px;
+}
+
+/* ========================================
+   FEED SECTIONS
+   ======================================== */
+.agent-dashboard .agent-section,
+.agent-dashboard .agent-attention-strip {
+  width: 100%;
+  padding: 0;
+  margin: 0 0 32px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.agent-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.agent-section-heading h2 {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.agent-section-heading a,
+.agent-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary-color);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.agent-section-heading a {
+  flex-shrink: 0;
+}
+
+.agent-text-link:hover,
+.agent-section-heading a:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   EMPTY & ERROR STATES
+   ======================================== */
+.agent-empty-state {
+  border: 1px dashed var(--border-color);
+  background: var(--box-bg);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+}
+
+.agent-empty-state > svg {
+  font-size: 28px;
+  color: var(--primary-color);
+  margin-bottom: 12px;
+}
+
+.agent-dashboard .agent-empty-state h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.agent-empty-state p {
+  max-width: 480px;
+  margin-bottom: 16px;
+}
+
+.agent-feed-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--box-bg);
+}
+
+.agent-feed-error > svg {
+  flex-shrink: 0;
+  font-size: 24px;
+  color: var(--warning-color);
+}
+
+.agent-feed-error > div {
+  flex: 1;
+}
+
+.agent-feed-error h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.agent-feed-error button {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   LOADING & PROPERTY CARDS
+   ======================================== */
+.agent-dashboard .feed-loading {
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.agent-loading-label {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.agent-dashboard .skeleton-card {
+  max-width: none;
+  height: 160px;
+}
+
+.agent-dashboard .property-card,
+.agent-dashboard .request-card {
+  margin-bottom: 20px;
+}
+
+.agent-dashboard .agent-attention-scroll {
+  padding-bottom: 10px;
+}
+
+/* ========================================
+   RESOURCES & UPGRADE PANEL
+   ======================================== */
+.agent-dashboard-sidebar {
+  width: 270px;
+  flex: 0 0 270px;
+  display: grid;
+  gap: 20px;
+}
+
+.agent-next-step {
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  background: var(--primary-opacity);
+}
+
+.agent-next-step h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+
+.agent-next-step p {
+  margin-bottom: 20px;
+}
+
+.agent-dashboard .upgrade-widget {
+  padding: 24px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  background: var(--box-bg);
+}
+
+.agent-dashboard .upgrade-widget::before {
+  display: none;
+}
+
+.agent-dashboard .upgrade-widget:hover {
+  transform: none;
+}
+
+.agent-dashboard .upgrade-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  background: var(--primary-opacity);
+}
+
+.agent-dashboard .upgrade-icon {
+  color: var(--primary-color);
+  font-size: 28px;
+}
+
+.agent-dashboard .upgrade-title {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.agent-dashboard .upgrade-text {
+  color: var(--text-secondary);
+}
+
+.agent-dashboard .upgrade-widget button {
+  box-shadow: none;
+  font-size: 14px;
+}
+
+@media (max-width: 1200px) {
+  .agent-dashboard-sidebar {
+    width: 230px;
+    flex-basis: 230px;
+  }
+
+  .agent-shortcuts {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .agent-shortcuts a {
+    padding: 12px 16px;
+  }
+
+  .agent-shortcuts small {
+    display: inline;
+    margin-left: 10px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .main-content.agent-dashboard {
+    flex-direction: column;
+  }
+
+  .agent-dashboard-content {
+    width: 100%;
+  }
+
+  .agent-dashboard-sidebar {
+    width: 100%;
+    flex-basis: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .agent-shortcuts small {
+    display: block;
+    margin-left: 0;
+  }
+
+  .agent-dashboard-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .agent-section-heading {
+    align-items: flex-start;
+  }
+
+  .agent-section-heading h2 {
+    font-size: 19px;
+  }
+
+  .agent-feed-error {
+    flex-wrap: wrap;
+    padding: 20px;
+    gap: 12px;
+  }
+
+  .agent-feed-error > div {
+    flex-basis: calc(100% - 40px);
+  }
+
+  .agent-feed-error button {
+    margin-left: 36px;
+  }
+
+  .agent-empty-state {
+    padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-dashboard .skeleton,
+  .agent-dashboard .upgrade-sparkle {
+    animation: none;
+  }
+}

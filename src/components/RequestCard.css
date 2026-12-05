@@ -48,11 +48,11 @@
    Cyan-to-green gradient — visually separates RequestCard from PropertyCard
    in a mixed feed at a single glance without needing to read the badge.
  */
-.request-card-stripe {
+/* .request-card-stripe {
   height: 3px;
   background: linear-gradient(90deg, #06b6d4 0%, var(--primary-color) 100%);
   transition: var(--transition-base);
-}
+} */
 
 /* HEADER RIGHT 
    Wraps the Request type badge + options button.

@@ -9,9 +9,12 @@ import { MdOutlineMailOutline, MdLockOutline, MdOutlineBusinessCenter } from 're
 import { RiAccountPinBoxLine } from 'react-icons/ri'
 import { PiIdentificationBadge } from 'react-icons/pi'
 import { API_BASE } from '../config/api'
+import GoogleAuthButton from '../components/GoogleAuthButton'
+import { useAuth } from '../context/AuthProvider'
 
 function Register() {
   const navigate = useNavigate()
+  const { authenticateWithGoogle } = useAuth()
   const [showPass, setShowPass] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState({})
@@ -185,6 +188,32 @@ function Register() {
     }
   }
 
+  const handleGoogleCredential = async (googlePayload) => {
+    setIsLoading(true)
+    setErrors({})
+    try {
+      const data = await authenticateWithGoogle(googlePayload)
+      if (data.needsProfile) {
+        // Store only VenloRent's short-lived signup ticket; the Google ID
+        // credential has already been verified and is never persisted.
+        sessionStorage.setItem('venlorent-google-signup', JSON.stringify(data))
+        navigate('/register/google')
+      } else if (data.requiresEmailOtp) {
+        navigate('/email-auth', {
+          state: { email: data.user.email, role: data.user.role },
+        })
+      } else {
+        navigate('/dashboard')
+      }
+    } catch (error) {
+      setErrors({
+        submit: error.response?.data?.message || 'Google signup failed. Please try again.',
+      })
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   return (
     <>
       <div className="register-page">
@@ -212,6 +241,12 @@ function Register() {
           <div className="register-form-section">
             <div className="register-form-container">
               <PrelimHeader pageTitle="Create an account" />
+              <GoogleAuthButton
+                mode="signup"
+                onCredential={handleGoogleCredential}
+                disabled={isLoading}
+              />
+              <div className="auth-divider"><span>or register with email</span></div>
               
               <form onSubmit={handleSubmit} className="register-form">
 

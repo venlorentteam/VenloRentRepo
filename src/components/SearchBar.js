@@ -10,6 +10,7 @@ const SearchBar = ({
   disabled = false
 }) => {
   const [query, setQuery] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -19,13 +20,20 @@ const SearchBar = ({
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault();
-    if (query.trim() && onSearch) {
-      onSearch(query);
-      if (mode === "message") {
-        setQuery(""); // Clear input after sending message
+    if (!query.trim() || !onSearch || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const result = await onSearch(query);
+      // Message composers return false when persistence fails, preserving the
+      // user's text so they can retry instead of having to type it again.
+      if (mode === "message" && result !== false) {
+        setQuery("");
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -44,14 +52,14 @@ const SearchBar = ({
         placeholder={placeholder}
         value={query}
         onChange={handleChange}
-        onKeyPress={handleKeyPress}
-        disabled={disabled}
+        onKeyDown={handleKeyPress}
+        disabled={disabled || isSubmitting}
         aria-label={mode === "message" ? "Type a message" : "Search"}
       />
       <button 
         className="search-button" 
         onClick={handleSubmit}
-        disabled={disabled || (mode === "message" && !query.trim())}
+        disabled={disabled || isSubmitting || (mode === "message" && !query.trim())}
         aria-label={mode === "message" ? "Send message" : "Search"}
       >
         {mode === "message" ? <IoSend /> : <FiSearch />}

@@ -21,7 +21,8 @@
    LEFT SIDE - HERO SECTION
    ======================================== */
 .login-hero {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -95,19 +96,18 @@
    RIGHT SIDE - FORM SECTION
    ======================================== */
 .login-form-section {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 480px;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--spacing-xl);
+    padding: var(--spacing-2xl);
     background: var(--bg-color);
 }
 
 .login-form-container {
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
     animation: slideUp 0.8s ease-out 0.2s both;
 }
 
@@ -536,107 +536,19 @@
 /* ========================================
    RESPONSIVE
    ======================================== */
-@media (max-width: 1024px) {
-    .login-container {
-        flex-direction: column;
-    }
-
-    .login-hero {
-        min-height: 40vh;
-        padding: var(--spacing-xl);
-    }
-
-    .login-hero-image {
-        max-width: 300px;
-        margin-bottom: var(--spacing-lg);
-    }
-
-    .login-hero-title {
-        font-size: var(--font-2xl);
-    }
-
-    .login-hero-subtitle {
-        font-size: var(--font-base);
-    }
-
-    .login-form-section {
-        max-width: 100%;
-        min-height: 60vh;
-    }
-}
-
 @media (max-width: 768px) {
     .login-hero {
-        min-height: 35vh;
-        padding: var(--spacing-lg);
-    }
-
-    .login-hero-image {
-        max-width: 250px;
-    }
-
-    .login-hero-title {
-        font-size: var(--font-xl);
-    }
-
-    .login-hero-subtitle {
-        font-size: var(--font-sm);
+        display: none;
     }
 
     .login-form-section {
-        padding: var(--spacing-lg);
+        padding: var(--spacing-xl) var(--spacing-md) var(--spacing-lg);
     }
+
     .floating-toast,
     .floating-success,
     .floating-error {
         width: 100%;
-    }
-}
-
-@media (max-width: 500px) {
-    .login-hero {
-        /* min-height: 30vh;
-        padding: var(--spacing-md); */
-        display: none;
-    }
-
-    .login-hero-image {
-        max-width: 200px;
-        margin-bottom: var(--spacing-md);
-    }
-
-    .login-hero-title {
-        font-size: var(--font-lg);
-    }
-
-    .login-hero-subtitle {
-        font-size: var(--font-sm);
-        display: none;
-    }
-
-    .login-form-section {
-        min-height: 100vh;
-        padding: var(--spacing-md);
-    }
-
-    .login-form-container {
-        max-width: 100%;
-    }
-
-    .form-input {
-        padding: 10px 14px;
-        padding-left: 40px;
-        padding-right: 40px;
-        font-size: var(--font-sm);
-    }
-
-    .input-icon-left,
-    .input-icon-right {
-        font-size: 1.1rem;
-    }
-
-    .signup-prompt {
-        font-size: var(--font-xs);
     }
 }
 
@@ -661,4 +573,16 @@ a:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
     border-radius: 4px;
+}
+
+/* ========================================
+   HOME LINK
+   ======================================== */
+.login-home-link {
+    display: inline-block;
+    margin-bottom: var(--spacing-lg);
+    color: var(--primary-color);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    text-decoration: none;
 }

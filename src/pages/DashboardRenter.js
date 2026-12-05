@@ -46,6 +46,8 @@ function DashboardRenter() {
 
   const [feed, setFeed] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [feedError, setFeedError] = useState('')
+  const [feedAttempt, setFeedAttempt] = useState(0)
 
   const [activeOrderPropertyIds, setActiveOrderPropertyIds] = useState(new Set())
   const [isOrdersLoading, setIsOrdersLoading] = useState(true)
@@ -84,6 +86,7 @@ function DashboardRenter() {
   useEffect(() => {
     const fetchFeed = async () => {
       setIsLoading(true)
+      setFeedError('')
       try {
         const token = localStorage.getItem("token")
         const headers = { Authorization: `Bearer ${token}` }
@@ -94,6 +97,7 @@ function DashboardRenter() {
         const listings = (listingRes.data.items || []).map((p) => ({
           type: "listing",
           id: p._id,
+          publicSlug: p.publicSlug,
           createdAt: p.createdAt,
           ownerId: p.owner?._id || "",
           avatar: p.owner?.avatar || defaultAvatar,
@@ -104,7 +108,7 @@ function DashboardRenter() {
           time: timeAgo(p.createdAt),
           image: (p.media || []).map((m) => typeof m === "string"
             ? { url: m, mimeType: "image/jpeg" }
-            : { url: m?.url, mimeType: m?.mimeType || "image/jpeg" }
+            : { url: m?.url, mimeType: m?.mimeType || "image/jpeg", posterUrl: m?.posterUrl || m?.thumbnailUrl || "" }
             ).filter((m) => m.url),
           price: Number(p.amount),
           commission: Number(p.commission) || 0,
@@ -125,6 +129,7 @@ function DashboardRenter() {
           .map((r) => ({
             type: "request",
             id: r._id,
+            publicSlug: r.publicSlug || '',
             createdAt: r.createdAt,
             requesterId: r.requester?._id || "",
             avatar: r.requester?.avatar || defaultAvatar,
@@ -152,16 +157,16 @@ function DashboardRenter() {
         const merged = weaveFeed(listings, requests)
         setFeed(merged)
       } catch (err) {
-        // TODO: surface this to the UI instead of swallowing it
+        setFeedError('Unable to load your feed. Please try again.')
       } finally {
         setIsLoading(false)
       }
     }
     fetchFeed()
-  }, [])
+  }, [feedAttempt])
 
-  const handleCreatePost = () => navigate('/create-list')
-  const handleCreateRequest = () => navigate('/post-a-request')
+  const handleCreatePost = () => navigate('/create/create-list')
+  const handleCreateRequest = () => navigate('/create/post-a-request')
   const handleOrder = (id) => navigate(`/listing/${id}/order`)
   const handleRespond = (id) => navigate(`/requests/${id}/respond`)
 
@@ -200,6 +205,11 @@ function DashboardRenter() {
               <div className="skeleton skeleton-card"></div>
               <div className="skeleton skeleton-card"></div>
               <div className="skeleton skeleton-card"></div>
+            </div>
+          ) : feedError ? (
+            <div className="feed-empty" role="alert">
+              <p>{feedError}</p>
+              <ClickButton text="Try Again" onClick={() => setFeedAttempt(attempt => attempt + 1)} variant="primary" />
             </div>
           ) : feed.length > 0 ? (
             feed.map(item =>

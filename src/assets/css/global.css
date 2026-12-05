@@ -6,6 +6,8 @@
 }
 
 :root {
+  --public-max-width: 1280px;
+  --public-gutter: clamp(1rem, 3vw, 3rem);
   /* ========================================
      PRIMARY COLORS - Emerald Green Theme
      ======================================== */

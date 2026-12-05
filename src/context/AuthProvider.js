@@ -1,99 +1,126 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import axios from 'axios'
-import defaultAvatar from "../assets/img/avatar.png"
+import defaultAvatar from '../assets/img/avatar.png'
 import { API_BASE } from '../config/api'
 
-// Avatar single helper — normalize once, use everywhere
 const normalizeUser = (user) => ({
   ...user,
   avatar: user.avatar || defaultAvatar,
 })
 
-//Create Context Provider
 const AuthContext = createContext()
 
-//Define Context Coomponent
-const AuthProvider = ({children}) => {
-    const [user, setUser] = useState(null)
-    const [isLoading, setIsLoading] = useState(true);
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
 
-    useEffect(() => {
-        //Check for token in localStorage
-        const token = localStorage.getItem("token");
+  const persistAuth = useCallback((token, userData) => {
+    localStorage.setItem('token', token)
+    const normalized = normalizeUser(userData)
+    setUser(normalized)
+    return normalized
+  }, [])
 
-        if (!token) {
-            setIsLoading(false)
-            return
-        }
-        //Verify token and fetch user profile
-        const verifyUser = async () => {
-            try {
-                const res = await axios.get(`${API_BASE}/profile`, {
-                    headers: { Authorization: `Bearer ${token}` }
-                })
-                setUser(normalizeUser(res.data.user))
-            } catch(err){
-                localStorage.removeItem("token")
-                setUser(null)
-            } finally {
-                setIsLoading(false)
-            }
-        };
-        verifyUser()
-    }, [])
-
-    const refetchUser = useCallback( async () => {
-        const token = localStorage.getItem("token")
-        if (!token) return null
-
-        try {
-            const res = await axios.get(`${API_BASE}/profile`, {
-                headers: { Authorization: `Bearer ${token}` }
-            })
-            const normalized = normalizeUser(res.data.user)
-            setUser(normalized)
-            return normalized.plan
-        } catch (err) {
-            return null
-        }
-    }, [])
-
-    //Login Function
-    const login = async (email, password) => {
-        const res = await axios.post(`${API_BASE}/auth/login`, {email, password})
-        if (!res.data?.token || !res.data?.user) {
-            throw new Error(res.data?.message || "Login failed")
-        }
-        localStorage.setItem("token", res.data.token)
-        const normalized = normalizeUser(res.data.user)
-        setUser(normalized)  // normalize on login
-        return normalized
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (!token) {
+      setIsLoading(false)
+      return
     }
 
-    // User state updater func
-    const setAuthFromToken = (token, userData) => {
-        localStorage.setItem("token", token)
-        setUser(normalizeUser(userData))
-    }
-
-    //Logout Function
-    const logout = () => {
-        localStorage.removeItem("token")
+    const verifyUser = async () => {
+      try {
+        const response = await axios.get(`${API_BASE}/profile`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        setUser(normalizeUser(response.data.user))
+      } catch {
+        localStorage.removeItem('token')
         setUser(null)
+      } finally {
+        setIsLoading(false)
+      }
     }
 
-    //Update User Function
-    const updateUser = (updatedData) => {
-        setUser(prev => normalizeUser({ ...prev, ...updatedData }))  // normalize on update
-    }
-    //Return Context Provider with user and auth functions
-    return (
-        <AuthContext.Provider value={{ user, isLoading, login, updateUser, logout, refetchUser, setAuthFromToken }}>
-            {children}
-        </AuthContext.Provider>
-    )
+    verifyUser()
+  }, [])
 
+  const refetchUser = useCallback(async () => {
+    const token = localStorage.getItem('token')
+    if (!token) return null
+
+    try {
+      const response = await axios.get(`${API_BASE}/profile`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const normalized = normalizeUser(response.data.user)
+      setUser(normalized)
+      return normalized.plan
+    } catch {
+      return null
+    }
+  }, [])
+
+  const login = async (email, password) => {
+    const response = await axios.post(`${API_BASE}/auth/login`, { email, password })
+    if (!response.data?.token || !response.data?.user) {
+      throw new Error(response.data?.message || 'Login failed')
+    }
+    return persistAuth(response.data.token, response.data.user)
+  }
+
+  // Google credentials are exchanged immediately and never persisted in the
+  // browser. Only VenloRent's own session token is stored after authentication.
+  const authenticateWithGoogle = async (googlePayload) => {
+    const response = await axios.post(`${API_BASE}/auth/google`, googlePayload, {
+      // Google's popup code flow requires an explicit CSRF header.
+      headers: { 'X-Requested-With': 'XmlHttpRequest' },
+    })
+    if (response.data?.token && response.data?.user) {
+      persistAuth(response.data.token, response.data.user)
+    }
+    return response.data
+  }
+
+  const completeGoogleSignup = async (profilePayload) => {
+    const response = await axios.post(`${API_BASE}/auth/google/complete`, profilePayload)
+    if (response.data?.token && response.data?.user) {
+      persistAuth(response.data.token, response.data.user)
+    }
+    return response.data
+  }
+
+  const setAuthFromToken = (token, userData) => persistAuth(token, userData)
+
+  const logout = () => {
+    localStorage.removeItem('token')
+    window.google?.accounts?.id?.disableAutoSelect?.()
+    setUser(null)
+  }
+
+  const updateUser = (updatedData) => {
+    setUser((current) => normalizeUser({ ...current, ...updatedData }))
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        login,
+        logout,
+        updateUser,
+        refetchUser,
+        setAuthFromToken,
+        authenticateWithGoogle,
+        completeGoogleSignup,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
-export const useAuth = () => useContext(AuthContext);
-export default AuthProvider;
+export const useAuth = () => useContext(AuthContext)
+export default AuthProvider
+

@@ -412,6 +412,21 @@
     border-color: rgba(148, 163, 184, 0.12);
   }
 
+  .onboarding-visual-panel {
+    background:
+      radial-gradient(circle at 28% 32%, rgba(16, 185, 129, 0.2), transparent 32%),
+      linear-gradient(145deg, #021a20 0%, #03252a 48%, #071827 100%);
+  }
+
+  .onboarding-visual-badge {
+    background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+    border-color: rgba(110, 231, 183, 0.42);
+    color: #ffffff;
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.3),
+      0 0 0 1px rgba(16, 185, 129, 0.08);
+  }
+
   .onboarding-title,
   .onboarding-role-label,
   .onboarding-label,
@@ -427,16 +442,102 @@
     color: var(--text-secondary-dark);
   }
 
-  .onboarding-role-card,
-  .onboarding-chip,
-  .onboarding-input {
-    background: rgba(15, 23, 42, 0.88);
-    border-color: rgba(148, 163, 184, 0.16);
+  .onboarding-role-card {
+    background: rgba(30, 41, 59, 0.66);
+    border-color: rgba(100, 116, 139, 0.34);
     color: var(--text-primary-dark);
+  }
+
+  .onboarding-role-card:hover {
+    background: rgba(6, 78, 59, 0.36);
+    border-color: rgba(52, 211, 153, 0.58);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  }
+
+  .onboarding-role-card:focus-visible,
+  .onboarding-chip:focus-visible {
+    outline: 3px solid rgba(52, 211, 153, 0.28);
+    outline-offset: 2px;
+  }
+
+  .onboarding-role-card.onboarding-role-active {
+    background: linear-gradient(
+      135deg,
+      rgba(4, 120, 87, 0.38),
+      rgba(6, 78, 59, 0.58)
+    );
+    border-color: rgba(52, 211, 153, 0.86);
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.22)
+      /* inset 3px 0 0 #10b981; */
+  }
+
+  .onboarding-role-card.onboarding-role-active .onboarding-role-icon {
+    color: #34d399;
+  }
+
+  .onboarding-role-card.onboarding-role-active .onboarding-role-label {
+    color: #ffffff;
+  }
+
+  .onboarding-chip {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(100, 116, 139, 0.42);
+    color: #dbeafe;
+  }
+
+  .onboarding-chip:hover {
+    background: rgba(6, 78, 59, 0.42);
+    border-color: rgba(52, 211, 153, 0.64);
+    color: #ecfdf5;
+  }
+
+  .onboarding-chip.onboarding-chip-active {
+    background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+    border-color: #34d399;
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.22);
+  }
+
+  .onboarding-input {
+    background: rgba(30, 41, 59, 0.86);
+    border-color: rgba(100, 116, 139, 0.46);
+    color: var(--text-primary-dark);
+  }
+
+  .onboarding-input::placeholder {
+    color: #64748b;
+  }
+
+  .onboarding-input:focus {
+    background: rgba(15, 23, 42, 0.94);
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
   }
 
   .onboarding-dot {
     background: rgba(148, 163, 184, 0.24);
+  }
+
+  .onboarding-dot.onboarding-dot-active {
+    background: linear-gradient(90deg, #059669, #34d399);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.32);
+  }
+
+  .onboarding-verify-card {
+    background: rgba(6, 78, 59, 0.28);
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+
+  .onboarding-brand-logo {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: #10b981;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
+  }
+
+  .onboarding-skip:hover,
+  .onboarding-back-btn:hover {
+    color: #34d399;
   }
 
   .onboarding-nav {

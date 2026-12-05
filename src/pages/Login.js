@@ -5,13 +5,17 @@ import leftImg from '../assets/img/Venlo-welcome.png'
 import { PrelimFooter, PrelimHeader, SubmitButton } from '../exports'
 import { MdOutlineMailOutline, MdLockOutline } from 'react-icons/md'
 import { FaRegEyeSlash, FaRegEye } from 'react-icons/fa'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 import './login.css'
 
 function Login() {
-    const { login, user, isLoading } = useAuth()
+    const { login, authenticateWithGoogle, user, isLoading } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
-    const from = location.state?.from?.pathname || "/dashboard"
+    const destination = location.state?.from
+    const from = destination?.pathname?.startsWith('/') && !destination.pathname.startsWith('//')
+        ? `${destination.pathname}${destination.search || ''}${destination.hash || ''}`
+        : '/dashboard'
     const [showPass, setShowPass] = useState(false)
     const [errors, setErrors] = useState({})
     const [Loading, setLoading] = useState(false)
@@ -64,7 +68,7 @@ function Login() {
         if (Object.keys(formErrors).length === 0) {
             setLoading(true)
             try {
-                await login(formData.email, formData.password);
+                await login(formData.email.trim(), formData.password);
                 navigate(from, { replace: true })
             } catch (err) {
                 const data = err.response?.data
@@ -85,6 +89,31 @@ function Login() {
             } finally {
                 setLoading(false)
             }
+        }
+    }
+
+    const handleGoogleCredential = async (googlePayload) => {
+        setLoading(true)
+        setErrors({})
+        try {
+            const data = await authenticateWithGoogle(googlePayload)
+            if (data.needsProfile) {
+                // This is a short-lived VenloRent signup ticket, not Google's token.
+                sessionStorage.setItem('venlorent-google-signup', JSON.stringify(data))
+                navigate('/register/google')
+            } else if (data.requiresEmailOtp) {
+                navigate('/email-auth', {
+                    state: { email: data.user.email, role: data.user.role },
+                })
+            } else {
+                navigate(from, { replace: true })
+            }
+        } catch (error) {
+            setErrors({
+                submit: error.response?.data?.message || 'Google sign-in failed. Please try again.',
+            })
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -114,7 +143,14 @@ function Login() {
                     {/* Right Side - Login Form */}
                     <div className="login-form-section">
                         <div className="login-form-container">
-                            <PrelimHeader pageTitle="Welcome back" />
+                            {/* <Link to="/" className="login-home-link">Back to VenloRent</Link> */}
+                            <PrelimHeader pageTitle="Welcome back" pageSubTitle="Sign in to continue your property search." />
+                            <GoogleAuthButton
+                                mode="signin"
+                                onCredential={handleGoogleCredential}
+                                disabled={Loading}
+                            />
+                            <div className="auth-divider"><span>or sign in with email</span></div>
                             
                             <form onSubmit={handleSubmit} className="login-form">
                                 {/* Email Input */}
@@ -127,7 +163,7 @@ function Login() {
                                         <input
                                             id="email"
                                             className={`form-input ${errors.email ? 'input-error' : ''}`}
-                                            type="text"
+                                            type="email"
                                             name="email"
                                             placeholder="Enter your email"
                                             value={formData.email}
@@ -182,7 +218,7 @@ function Login() {
 
                                 {/* Submit Error */}
                                 {errors.submit && (
-                                    <div className="submit-error">
+                                    <div className="submit-error" role="alert">
                                         {errors.submit}
                                     </div>
                                 )}

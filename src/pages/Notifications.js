@@ -17,6 +17,9 @@ import '../assets/css/global.css'
 // Kept outside the component so it's never recreated on render.
 // ─────────────────────────────────────────────────────────────
 const TYPE_META = {
+  // Reply events address the commenter, who may not own the listing/request.
+  comment_reply: { label: "replied to your comment", icon: <BsChat className="notification-icon-comment" /> },
+  discussion_reply: { label: "replied to your discussion comment", icon: <BsChat className="notification-icon-comment" /> },
   like_property: { label: "liked your property listing", icon: <BsHeartFill className="notification-icon-like" /> },
   like_request: { label: "liked your request", icon: <BsHeartFill className="notification-icon-like" /> },
   comment: { label: "commented on your listing", icon: <BsChat className="notification-icon-comment" /> },

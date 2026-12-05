@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './LandingPage.css'
-import { CtaBanner, StatCounter, PrelimFooter, LandingPageHeader } from '../exports'
+import FeaturesSection from '../components/Prelim/FeaturesSection'
+import { CtaBanner, PrelimFooter, LandingPageHeader } from '../exports'
 import { useAuth } from "../context/AuthProvider"
 
-import coupleImage from '../assets/img/Venlorent-art-2.png'
+import coupleImage from '../assets/img/VenloRent-Couple-Hugging.png'
 import coupleImage2 from '../assets/img/VenloRent-Selfie-1.png'
 
 // Icons (react-icons)
@@ -110,6 +111,20 @@ function LandingPage() {
   const { user } = useAuth()
   const [showAuthGate, setShowAuthGate] = useState(false)
   const [activeTab, setActiveTab] = useState('rent')
+  const [heroLocation, setHeroLocation] = useState('')
+  const [heroListingType, setHeroListingType] = useState('rent')
+  const navigate = useNavigate()
+
+  const searchProperties = (location = heroLocation) => {
+    const params = new URLSearchParams({ listingType: heroListingType })
+    if (location.trim()) params.set('location', location.trim())
+    navigate('/search?' + params.toString())
+  }
+
+  const handleHeroSearch = event => {
+    event.preventDefault()
+    searchProperties()
+  }
 
   const openGate = () => setShowAuthGate(true)
   const closeGate = () => setShowAuthGate(false)
@@ -200,87 +215,114 @@ function LandingPage() {
   return (
     <div className="landing-page">
       {/* Import Landing Navgation */}
-      <LandingPageHeader 
-        openGateModal={openGate}
-      />
+      <LandingPageHeader />
       {/* HERO */}
-      <section className="hero-section">
-        {/* Decorative blobs */}
+      <section className="hero-section" aria-labelledby="hero-heading">
         <div className="hero-blob hero-blob-1" aria-hidden="true" />
         <div className="hero-blob hero-blob-2" aria-hidden="true" />
 
         <div className="hero-content">
           <div className="hero-badge">
-            <HiOutlineShieldCheck />
-            <span>Verified agents only</span>
+            {/* <TbHomeSearch aria-hidden="true" /> */}
+            {/* <span>Your next chapter starts here</span> */}
           </div>
-          <h1 className="hero-heading">
-            Find Your Next<br />
-            <span className="hero-heading-accent">Home in Nigeria</span>
+          <h1 id="hero-heading" className="hero-heading">
+            Find your next
+            <span className="hero-heading-accent">home in Nigeria.</span>
           </h1>
           <p className="hero-sub">
-            Discover properties for rent, sale, and shortlet from verified agents, landlords, property owners, and caretakers. VenloRent brings everything together in one secure, transparent platform.
-            {/* VenloRent connects you with verified real estate agents, property owners, landlords, and caretakers, making it easy to find properties for rent, sale, or shortlet, all in one secure and transparent platform. */}
+            Discover properties for rent, sale, and shortlet from verified agents, landlords, property owners, and caretakers.
           </p>
 
-          {/* Search Bar */}
-          <div className="hero-search">
-            <div className="search-wrap">
-              <FiSearch className="search-icon" />
-              <input
-                type="text"
-                placeholder="Search by location, type, or keyword..."
-                className="hero-search-input"
-                onFocus={openGate}
-                readOnly
-              />
-              <button className="hero-search-btn" onClick={openGate}>Search</button>
-            </div>
-            <div className="hero-search-tags">
-              {['Abuja', 'Lagos', 'Port Harcourt', '2 Bedroom', 'Duplex'].map(tag => (
-                <button key={tag} className="search-tag" onClick={openGate}>{tag}</button>
+          <form className="hero-search" onSubmit={handleHeroSearch} aria-label="Find a property">
+            <fieldset className="hero-search-types">
+              <legend className="hero-sr-only">Property listing type</legend>
+              {[
+                { label: 'Rent', value: 'rent' },
+                { label: 'Buy', value: 'sale' },
+                { label: 'Shortlet', value: 'shortlet' },
+              ].map(option => (
+                <label key={option.value} className="hero-type-option">
+                  <input
+                    type="radio"
+                    name="hero-listing-type"
+                    value={option.value}
+                    checked={heroListingType === option.value}
+                    onChange={() => setHeroListingType(option.value)}
+                  />
+                  <span>{option.label}</span>
+                </label>
               ))}
+            </fieldset>
+
+            <label htmlFor="hero-location" className="hero-location-label">
+              Where would you like to live?
+            </label>
+            <div className="hero-search-row">
+              <div className="hero-location-field">
+                <GrLocation aria-hidden="true" />
+                <input
+                  id="hero-location"
+                  type="search"
+                  name="location"
+                  placeholder="City or neighbourhood"
+                  className="hero-search-input"
+                  value={heroLocation}
+                  onChange={event => setHeroLocation(event.target.value)}
+                  maxLength={120}
+                />
+              </div>
+              <button type="submit" className="hero-search-btn">
+                <FiSearch aria-hidden="true" />
+                Search
+              </button>
             </div>
+          </form>
+
+          <div className="hero-search-tags" aria-label="Popular locations">
+            <span>Explore:</span>
+            {['Awka', 'Enugu', 'Lagos', 'Onitsha', 'Port Harcourt'].map(city => (
+              <button
+                key={city}
+                type="button"
+                className="search-tag"
+                onClick={() => searchProperties(city)}
+              >
+                {city}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Hero Illustration */}
-        <div className="hero-illustration">
+        <div className="hero-illustration" aria-label="Property inspiration">
           <div className="hero-house-card hero-card-main">
             <img
               src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&q=80"
-              // src={heroImage1}
-              alt="Featured property"
+              alt="Contemporary home with a garden and outdoor seating"
               className="hero-house-img"
+              width="700"
+              height="480"
+              fetchPriority="high"
             />
             <div className="hero-card-info">
-              <div className="hero-card-price">₦1,200,000<small>/yr</small></div>
-              <div className="hero-card-loc"><GrLocation /> Yaba, Lagos</div>
+              <span className="hero-card-caption">Room for your next chapter</span>
+              <div className="hero-card-price">&#8358;1,200,000<small> / year</small></div>
+              <div className="hero-card-loc"><GrLocation aria-hidden="true" /> Yaba, Lagos</div>
             </div>
           </div>
           <div className="hero-house-card hero-card-side">
             <img
               src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&q=80"
-              //src={heroImage2}
-              alt="Property"
+              alt="Bright home with a spacious terrace"
               className="hero-house-img"
+              width="400"
+              height="280"
+              loading="lazy"
             />
             <div className="hero-card-info">
-              <div className="hero-card-price">₦700,000<small>/yr</small></div>
-              <div className="hero-card-loc"><GrLocation /> Garki, Abuja</div>
+              <div className="hero-card-price">&#8358;700,000<small> / year</small></div>
+              <div className="hero-card-loc"><GrLocation aria-hidden="true" /> Garki, Abuja</div>
             </div>
-          </div>
-          {/* Floating badges */}
-          <div className="float-badge float-badge-1">
-            <RiVerifiedBadgeFill className="fb-icon" />
-            <div>
-              <p className="fb-title">Verified Agent</p>
-              <p className="fb-sub">KYC approved</p>
-            </div>
-          </div>
-          <div className="float-badge float-badge-2">
-            <span className="fb-number">500+</span>
-            <p className="fb-sub">Properties Listed</p>
           </div>
         </div>
       </section>
@@ -464,69 +506,39 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="features-section" id="features">
-        <div className="features-inner">
-          {/* Left: Illustration */}
-          <div className="features-illustration">
-            <div className="features-phone-mock">
-              <div className="phone-screen">
-                <div className="phone-header">
-                  <span className="phone-logo">VenloRent</span>
-                </div>
-                <div className="phone-card" />
-                <div className="phone-card phone-card-sm" />
-                <div className="phone-card phone-card-sm" />
-                <div className="phone-verified-badge">
-                  <RiVerifiedBadgeFill /> Verified Agent
-                </div>
-              </div>
-            </div>
-            <div className="features-blob" aria-hidden="true" />
-          </div>
-
-          {/* Right: Feature list */}
-          <div className="features-content">
-            <span className="section-eyebrow">Why Choose Us</span>
-            <h2 className="section-title">Built for Trust &amp; Transparency</h2>
-            <div className="feature-list">
-              {[
-                {
-                  icon: <HiOutlineShieldCheck />,
-                  title: 'Verified Agents Only',
-                  desc: 'Every agent goes through a manual KYC review before listing properties.',
-                },
-                {
-                  icon: <RiVerifiedBadgeFill />,
-                  title: 'Transparent Pricing',
-                  desc: 'Clear breakdown of rent, commission, and all fees, no hidden charges.',
-                },
-                {
-                  icon: <TbHomeSearch />,
-                  title: 'Smart Matching',
-                  desc: 'Post your property request and let verified agents come to you.',
-                },
-                {
-                  icon: <LuBuilding2 />,
-                  title: 'Secure Transactions',
-                  desc: 'Payments processed safely through Flutterwave, held until completion.',
-                },
-              ].map(({ icon, title, desc }) => (
-                <div className="feature-item" key={title}>
-                  <div className="feature-icon-home">{icon}</div>
-                  <div>
-                    <h4 className="feature-title">{title}</h4>
-                    <p className="feature-desc">{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <button className="btn btn-primary" onClick={openGate}>
-              Get Started Free <FiArrowRight />
-            </button>
-          </div>
-        </div>
-      </section>
+      <FeaturesSection
+        id="features"
+        eyebrow="Why choose VenloRent"
+        title="Less guesswork. More home."
+        features={[
+          {
+            icon: <HiOutlineShieldCheck />,
+            title: 'Verified identities',
+            desc: 'Know which agents have completed identity checks.',
+          },
+          {
+            icon: <RiVerifiedBadgeFill />,
+            title: 'Clear pricing',
+            desc: 'See the property price and commission upfront.',
+          },
+          {
+            icon: <TbHomeSearch />,
+            title: 'Your brief. Your match.',
+            desc: 'Tell agents what home looks like to you.',
+          },
+          {
+            icon: <LuBuilding2 />,
+            title: 'Stay in the loop',
+            desc: 'Conversations and order updates, together.',
+          },
+        ]}
+        action={
+          <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary">
+            {user ? 'Go to your dashboard' : 'Get Started Free'}
+            <FiArrowRight aria-hidden="true" />
+          </Link>
+        }
+      />
 
       {/* CTA Banner */}
       <CtaBanner />

@@ -24,6 +24,13 @@
     "eject": "react-scripts eject",
     "generate-index": "node generateIndex.js"
   },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
+      "^axios$": "<rootDir>/node_modules/axios/dist/browser/axios.cjs"
+    }
+  },
   "eslintConfig": {
     "extends": [
       "react-app",

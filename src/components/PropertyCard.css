@@ -12,7 +12,11 @@
   box-shadow: var(--shadow-md);
   transition: all var(--transition-base);
 }
-
+.property-card:hover{
+  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.12),
+              0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
 /* Header */
 .property-card-header {
   display: flex;
@@ -103,21 +107,43 @@
   background: var(--bg-secondary);
 }
 
+.property-swiper {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070b10;
+}
+
+.property-swiper .swiper-wrapper,
+.property-swiper .property-media-slide {
+  height: 100%;
+}
+
 .property-image {
   width: 100%;
-  height: auto;
-  max-height: 600px;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
 
 .property-image-single {
+  aspect-ratio: 16 / 9;
   cursor: pointer;
 }
+
+.property-card-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.property-swiper .property-card-video {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
 .property-listing-type {
   position: absolute;
+  top: 20px;
   left: 20px;
-  bottom: 20px;
   padding: 4px 10px;
   border-radius: var(--radius-full);
   font-size: var(--font-xs);
@@ -128,7 +154,7 @@
   border: 1px solid rgba(6, 182, 212, 0.20);
   white-space: nowrap;
   transition: all var(--transition-base);
-  z-index: 2;
+  z-index: 4;
 }
 
 /* ─── Swiper Navigation: Frosted Glass Arrows ─── */
@@ -302,6 +328,40 @@
   gap: var(--spacing-lg);
 }
 
+.property-share-status {
+  color: var(--primary-color);
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+
+.property-share-status:empty {
+  display: none;
+}
+
+.property-share-fallback {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.property-share-fallback label {
+  display: block;
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+
+.property-share-fallback input {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-sm);
+}
+
 .property-activity-item {
   display: flex;
   align-items: center;
@@ -450,7 +510,7 @@
     color: var(--text-secondary-dark);
   }
 
-  .property-listing-type{
+  .property-listing-type {
     background-color: var(--bg-secondary-dark);
     border-color: var(--border-dark);
   }

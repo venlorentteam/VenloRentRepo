@@ -12,7 +12,7 @@
 }
 
 .privacy-page .legal-main {
-  width: min(1120px, 92%);
+  width: min(1120px, calc(100% - 2 * var(--public-gutter)));
   margin: var(--spacing-xl) auto var(--spacing-2xl);
   display: flex;
   flex-direction: column;
@@ -171,7 +171,7 @@
 
 @media (max-width: 640px) {
   .privacy-page .legal-main {
-    width: 94%;
+    width: calc(100% - 2 * var(--public-gutter));
     margin-top: var(--spacing-md);
   }
 

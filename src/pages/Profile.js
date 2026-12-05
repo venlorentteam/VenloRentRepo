@@ -9,12 +9,21 @@ import { timeAgo } from "../components/Time"
 import defaultAvatar from "../assets/img/avatar.png"
 import axios from "axios"
 import { API_BASE } from "../config/api"
+import { FiHome, FiMapPin, FiEdit2, FiCalendar, FiArrowUpRight } from "react-icons/fi"
+import { AgentBadge, PremiumBadge } from "../components/Badges"
+import { isVideoMedia, getVideoPosterUrl } from "../utils/propertyMedia"
 import "./Profile.css"
+import "./ProfileLayout.css"
 
 const mapPropertyToListing = (property) => ({
   id: property._id,
+  slug: property.publicSlug || property._id,
+  title: property.title || "Property listing",
   image: (property.media || [])
-    .map((m) => (typeof m === "string" ? m : m?.url))
+    .map((media) => {
+      const item = typeof media === "string" ? { url: media } : media
+      return isVideoMedia(item) ? getVideoPosterUrl(item) : item?.url
+    })
     .filter(Boolean),
   price: `NGN ${Number(property.amount || 0).toLocaleString("en-NG")}`,
   location: [property.location?.town, property.location?.state].filter(Boolean).join(", "),
@@ -35,13 +44,15 @@ const Profile = () => {
   const [listings, setListings] = useState([])
   const [followersCount, setFollowersCount] = useState(0)
   const [followingCount, setFollowingCount] = useState(0)
+  const [followPending, setFollowPending] = useState(false)
+  const [followError, setFollowError] = useState("")
 
   // Fetch profile data
   useEffect(() => {
     const loadProfile = async () => {
       setIsLoading(true)
       try {
-        const viewingOwn = !userId || userId === "me"
+        const viewingOwn = !userId || userId === "me" || userId === String(user?._id || user?.id)
         setIsOwnProfile(viewingOwn)
 
         let profileUser = null
@@ -104,9 +115,14 @@ const Profile = () => {
   }, [userId, user])
 
   const handleFollow = () => {
-    if (!userId) return
+    if (!userId || followPending) return
     const token = localStorage.getItem("token")
-    if (!token) return
+    if (!token) {
+      navigate("/login")
+      return
+    }
+    setFollowPending(true)
+    setFollowError("")
     const next = !isFollowing
     setIsFollowing(next)
     axios
@@ -122,15 +138,13 @@ const Profile = () => {
       })
       .catch(() => {
         setIsFollowing(!next)
+        setFollowError("Unable to update follow status. Please try again.")
       })
+      .finally(() => setFollowPending(false))
   }
 
   
-  const handleMessage = () => {
-    navigate("/inbox");
-    // Jay: Open chat with this user (not going to be implemented anymore)
-    // Walter: That's right, Pending till futher notice
-  };
+  // Direct profile messaging remains disabled; the header still opens the inbox.
 
   const handleEditProfile = () => {
     navigate("/account/profile");
@@ -140,7 +154,7 @@ const Profile = () => {
     navigate("/account/subscription");
   };
    const handleListClick = (listingId) => {
-    navigate(`/listing/${listingId}/order`)
+    navigate(`/listing/${listingId}`)
    }
 
   if (isLoading) {
@@ -153,7 +167,7 @@ const Profile = () => {
             { link: "/notifications", element: <FaRegBell /> }
           ]}
         />
-        <div className="main-content">
+        <div className="main-content profile-page">
           <div className="content">
             <div className="profile-loading">
               <div className="skeleton skeleton-profile-header"></div>
@@ -172,7 +186,7 @@ const Profile = () => {
           backIcon={true}
           pageTitle={<h2>Profile</h2>}
         />
-        <div className="main-content">
+        <div className="main-content profile-page">
           <div className="content">
             <div className="profile-error">
               <h3>Profile not found</h3>
@@ -205,9 +219,10 @@ const Profile = () => {
         //menuIcon={isOwnProfile ? { element: <BsGearWide />, link: "/account" } : null}
       />
       
-      <div className="main-content">
+      <div className="main-content profile-page">
         <div className="content">
           {/* Profile Header Card */}
+          {/* The former AccountInfoCard layout is retained below for reference.
           <Components.AccountInfoCard
             username={profileData.username ? `@${profileData.username}` : ""}
             fullName={profileData.fullName}
@@ -226,6 +241,34 @@ const Profile = () => {
             onFollow={handleFollow}
             onMessage={handleMessage}
           />
+          */}
+          <section className="profile-identity" aria-label="Profile details">
+            <div className="profile-cover" aria-hidden="true"><FiHome /></div>
+            <div className="profile-identity-body">
+              <div className="profile-identity-top">
+                <img className="profile-avatar" src={profileData.avatar || defaultAvatar} alt={profileData.fullName || 'Profile'} />
+                <div className="profile-actions">
+                  <button type="button" className="profile-action-button" disabled={followPending}
+                    onClick={isOwnProfile ? handleEditProfile : handleFollow}>
+                    {isOwnProfile ? <FiEdit2 /> : isFollowing ? <RiUserUnfollowLine /> : <RiUserFollowLine />}
+                    {isOwnProfile ? 'Edit profile' : isFollowing ? 'Following' : 'Follow'}
+                  </button>
+                </div>
+              </div>
+              <div className="profile-name-line">
+                <h1>{profileData.fullName || profileData.username || 'Member'}</h1>
+                {profileData.kycStatus === 'verified' && <AgentBadge />}
+                {['pro', 'premium'].includes(profileData.plan) && <PremiumBadge />}
+              </div>
+              {profileData.username && <p className="profile-handle">@{profileData.username}</p>}
+              <p className="profile-bio">{profileData.bio || (isOwnProfile ? 'Tell people a little about yourself. Add a bio to make your profile your own.' : 'Part of the VenloRent community.')}</p>
+              <div className="profile-meta">
+                <span><FiCalendar /> Joined {profileData.createdAt ? new Date(profileData.createdAt).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' }) : 'VenloRent'}</span>
+                {profileData.kycStatus === 'verified' && <span className="profile-verification">Verified agent</span>}
+              </div>
+              {followError && <p role="alert">{followError}</p>}
+            </div>
+          </section>
 
           {/* Stats */}
           <Components.ListStats
@@ -264,27 +307,26 @@ const Profile = () => {
                 {listings.length > 0 ? (
                   <div className="listings-grid">
                     {listings.map((listing) => (
-                      <div key={listing.id} className="listing-grid-item" onClick={() => handleListClick(listing.id)}>
-                        <img src={listing.image[0] || (
-                          <div className="property-image-placeholder" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                              <rect x="3" y="3" width="18" height="18" rx="2"/>
-                              <circle cx="8.5" cy="8.5" r="1.5"/>
-                              <polyline points="21 15 16 10 5 21"/>
-                            </svg>
-                          </div>
-                        )} alt="Property" />
-                        <div className="listing-grid-info">
-                          <h4 className="listing-price">{listing.price || 0}</h4>
-                          <p className="listing-location">{listing.location}</p>
-                          <span className="listing-category">{listing.category}</span>
+                      <button type="button" key={listing.id} className="listing-grid-item" onClick={() => handleListClick(listing.slug)}>
+                        <div className="profile-listing-media">
+                          {listing.image[0] ? <img src={listing.image[0]} alt={listing.title} loading="lazy" />
+                            : <div className="profile-media-placeholder"><FiHome aria-hidden="true" /><span>Property preview</span></div>}
+                          {listing.category && <span className="listing-category">{listing.category}</span>}
+                          <span className="profile-listing-open" aria-hidden="true"><FiArrowUpRight /></span>
                         </div>
-                      </div>
+                        <div className="listing-grid-info">
+                          <h3>{listing.title}</h3>
+                          <p className="listing-price">{listing.price}</p>
+                          <p className="listing-location"><FiMapPin /> {listing.location || 'Location not provided'}</p>
+                        </div>
+                      </button>
                     ))}
                   </div>
                 ) : (
                   <div className="profile-empty">
-                    <p>No listings yet</p>
+                    <FiHome aria-hidden="true" />
+                    <h3>No listings yet</h3>
+                    <p>{isOwnProfile ? "Your published properties will appear here." : "Check back for properties from this member."}</p>
                   </div>
                 )}
               </div>
@@ -293,7 +335,8 @@ const Profile = () => {
             {activeTab === "reviews" && (
               <div className="profile-reviews">
                 <div className="profile-empty">
-                  <p>No reviews yet</p>
+                  <h3>No reviews to show</h3>
+                  <p>This member has no reviews displayed yet.</p>
                 </div>
               </div>
             )}
@@ -313,24 +356,14 @@ const Profile = () => {
         {/* Sidebar */}
         <div className="sidebar">
           {!isOwnProfile && (
-            <div className="profile-sidebar-actions">
-              <Components.ClickButton
-                text={isFollowing ? "Following" : "Follow"}
-                icon={isFollowing ? <RiUserUnfollowLine /> : <RiUserFollowLine />}
-                variant={isFollowing ? "outline" : "primary"}
-                onClick={handleFollow}
-                size="large"
-              />
-              {/* <Components.ClickButton
-                text="Message"
-                icon={<RiMessageLine />}
-                variant="outline"
-                onClick={handleMessage}
-                size="large"
-              /> */}
-            </div>
+            <aside className="profile-community-note">
+              <FiHome aria-hidden="true" />
+              <h3>A place to connect</h3>
+              <p>Explore this member's properties and follow their profile.</p>
+              <span>{profileData.kycStatus === 'verified' ? 'Identity verified by VenloRent' : 'VenloRent community member'}</span>
+            </aside>
           )}
-          
+
           {isOwnProfile && (
             <Components.UpgradeWidget
               title="Upgrade Your Plan"

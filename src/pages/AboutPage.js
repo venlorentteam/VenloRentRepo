@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './AboutPage.css'
+import FeaturesSection from '../components/Prelim/FeaturesSection'
 import { PrelimFooter, LandingPageHeader, StatCounter, CtaBanner } from '../exports'
 
 // Icons — same library choices as LandingPage
@@ -363,75 +363,35 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* ── HOW WE WORK (Features split layout — mirrors LandingPage features-section) */}
-      <section className="about-features-section">
-        <div className="features-inner">
-          {/* Left: content */}
-          <div className="features-content">
-            <span className="section-eyebrow">How It Works</span>
-            <h2 className="section-title">A marketplace designed for both sides</h2>
-            <p className="about-features-intro">
-              Most platforms are built for one user. VenloRent is built for two, the seeker
-              who needs a home, and the agent who needs qualified clients.
-            </p>
-            <div className="feature-list">
-              {[
-                {
-                  icon: <TbHomeSearch />,
-                  title: 'For House Seekers',
-                  desc: 'Browse listings, post property requests, follow trusted agents, place orders, and pay — all from a single, mobile-first interface.',
-                },
-                {
-                  icon: <LuBuilding2 />,
-                  title: 'For Verified Agents',
-                  desc: 'Create detailed listings, receive qualified inquiries, boost properties for more visibility, and close deals with a structured order flow.',
-                },
-                {
-                  icon: <HiOutlineShieldCheck />,
-                  title: 'Built on Accountability',
-                  desc: 'Every action — from a message to a payment — is logged, structured, and accountable. No more transactions disappearing into the void.',
-                },
-                {
-                  icon: <MdOutlinePayments />,
-                  title: 'Transparent from Start to Finish',
-                  desc: 'Complete price breakdown before payment. 3-day inspection window before commitment. No surprises.',
-                },
-              ].map(({ icon, title, desc }) => (
-                <div className="feature-item" key={title}>
-                  <div className="feature-icon-home">{icon}</div>
-                  <div>
-                    <h4 className="feature-title">{title}</h4>
-                    <p className="feature-desc">{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: phone mock — same component pattern as LandingPage */}
-          {/* Left: Illustration */}
-          <div className="features-illustration">
-            <div className="features-phone-mock">
-              <div className="phone-screen">
-                <div className="phone-header">
-                  <span className="phone-logo">VenloRent</span>
-                </div>
-                <div className="phone-card" />
-                <div className="phone-card phone-card-sm" />
-                <div className="phone-card phone-card-sm" />
-                <div className="phone-verified-badge">
-                  <RiVerifiedBadgeFill /> Verified Agent
-                </div>
-                <div className="phone-order-row">
-                  <span className="phone-order-dot" />
-                  <span className="phone-order-label">3-day reservation active</span>
-                </div>
-              </div>
-            </div>
-            <div className="features-blob" aria-hidden="true" />
-          </div>
-        </div>
-      </section>
+      <FeaturesSection
+        className="about-features-section"
+        eyebrow="How it works"
+        title="Two sides. One place."
+        illustrationSide="right"
+        variant="journey"
+        features={[
+          {
+            icon: <TbHomeSearch />,
+            title: 'For house seekers',
+            desc: 'Find a home. Share what you need.',
+          },
+          {
+            icon: <LuBuilding2 />,
+            title: 'For agents',
+            desc: 'List your properties. Meet your next client.',
+          },
+          {
+            icon: <HiOutlineShieldCheck />,
+            title: 'Direct connections',
+            desc: 'Ask questions. Keep the conversation going.',
+          },
+          {
+            icon: <MdOutlinePayments />,
+            title: 'Clarity first',
+            desc: 'Know the details before you decide.',
+          },
+        ]}
+      />
 
       {/* MILESTONES / JOURNEY */}
       <section className="milestones-section">

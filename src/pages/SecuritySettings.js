@@ -1,13 +1,15 @@
 // settings/SecuritySettings.js
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ClickButton } from '../exports'
 import axios from 'axios'
 import { useAuth } from '../context/AuthProvider'
 import { FiEye, FiEyeOff, FiShield } from 'react-icons/fi'
 import { API_BASE } from '../config/api'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 
 const SecuritySettings = () => {
-  const { logout } = useAuth()
+  const { user, logout, refetchUser } = useAuth()
   const [showPasswords, setShowPasswords] = useState({
     current: false,
     new: false,
@@ -20,6 +22,7 @@ const SecuritySettings = () => {
   })
   const [errors, setErrors] = useState({})
   const [isChanging, setIsChanging] = useState(false)
+  const [googleStatus, setGoogleStatus] = useState('')
 
   const togglePasswordVisibility = (field) => {
     setShowPasswords(prev => ({ ...prev, [field]: !prev[field] }))
@@ -68,7 +71,10 @@ const SecuritySettings = () => {
         pass1:    passwords.newPassword,
         pass2:    passwords.confirmPassword,
       }
-      const res = await axios.post(`${API_BASE}/change-password`, payload)
+      const token = localStorage.getItem('token')
+      const res = await axios.patch(`${API_BASE}/change-password`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       if (res.data.success){
         // Clear form and logout user
         setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' })
@@ -77,9 +83,28 @@ const SecuritySettings = () => {
         
     } catch (error) {
       console.error('Error changing password:', error)
-      setErrors({ submit: 'Failed to change password. Please try again.' })
+      setErrors({
+        submit: error.response?.data?.message || 'Failed to change password. Please try again.',
+      })
     } finally {
       setIsChanging(false)
+    }
+  }
+
+  const handleGoogleLink = async (googlePayload) => {
+    setGoogleStatus('Linking your account...')
+    try {
+      const token = localStorage.getItem('token')
+      const response = await axios.post(`${API_BASE}/auth/google/link`, googlePayload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'X-Requested-With': 'XmlHttpRequest',
+        },
+      })
+      await refetchUser()
+      setGoogleStatus(response.data.message)
+    } catch (error) {
+      setGoogleStatus(error.response?.data?.message || 'Could not link Google account.')
     }
   }
 
@@ -90,7 +115,23 @@ const SecuritySettings = () => {
         <p className="settings-subtitle">Manage your password and privacy settings</p>
       </div>
 
+      <div className="settings-section">
+        <h3 className="section-title">Sign-in methods</h3>
+        {user?.authMethods?.google ? (
+          <p className="input-hint">Google is connected to this account.</p>
+        ) : (
+          <>
+            <p className="input-hint">
+              Link Google to use it as a secure sign-in option for this account.
+            </p>
+            <GoogleAuthButton mode="signin" onCredential={handleGoogleLink} />
+          </>
+        )}
+        {googleStatus && <div className="submit-success" role="status">{googleStatus}</div>}
+      </div>
+
       {/* Change Password Section */}
+      {!user?.authMethods || user.authMethods.password ? (
       <div className="settings-section">
         <h3 className="section-title">Change Password</h3>
         
@@ -176,6 +217,15 @@ const SecuritySettings = () => {
           />
         </div>
       </div>
+      ) : (
+        <div className="settings-section">
+          <h3 className="section-title">Password</h3>
+          <p className="input-hint">
+            This account does not have a password. Use the verified email flow to add one.
+          </p>
+          <Link className="settings-link" to="/password-recovery">Set a password</Link>
+        </div>
+      )}
 
       {/* Privacy Settings Section */}
       <div className="settings-section">
