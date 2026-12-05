@@ -1,0 +1,171 @@
+.google-auth {
+  width: 100%;
+  min-height: 48px;
+}
+
+.google-auth-accent {
+  position: relative;
+  width: min(100%, 400px);
+  min-height: 44px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border-color, #dbe2ea);
+  border-radius: 6px;
+  transition:
+    border-color var(--transition-base, 200ms ease),
+    box-shadow var(--transition-base, 200ms ease);
+}
+
+.google-auth-ready .google-auth-accent:hover {
+  border-color: var(--primary-color, #10b981);
+}
+
+.google-auth-accent:focus-within {
+  border-color: var(--primary-color, #10b981);
+  box-shadow: 0 0 0 3px var(--primary-opacity, rgba(16, 185, 129, 0.16));
+}
+
+.google-auth-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.google-auth-button > div,
+.google-auth-button iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 5px !important;
+}
+
+.google-auth-loading {
+  position: absolute;
+  inset: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #3c4043;
+  background: #fff;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.google-auth-loading-mark {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(16, 185, 129, 0.22);
+  border-top-color: var(--primary-color, #10b981);
+  border-radius: 50%;
+  animation: google-auth-spin 700ms linear infinite;
+}
+
+.google-auth-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.google-auth-error {
+  margin: 8px 0 0;
+  color: var(--danger-color, #dc2626);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--text-tertiary, #64748b);
+  font-size: 0.8rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color, #dbe2ea);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-auth-accent {
+    transition: none;
+  }
+
+  .google-auth-loading-mark {
+    animation: none;
+  }
+}
+
+@keyframes google-auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Owned HTML button: theme styles apply directly, with no iframe overlay. */
+.google-auth-custom-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-lg, 12px);
+  background: #ffffff;
+  color: #1f1f1f;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.google-auth-custom-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.google-auth-custom-button:hover:not(:disabled) {
+  background: #f2f2f2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.google-auth-custom-button:focus-visible {
+  outline: 3px solid var(--primary-color-light, #10b981);
+  outline-offset: 3px;
+}
+
+.google-auth-custom-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .google-auth-custom-button {
+    background: #131314;
+    color: #e3e3e3;
+    border-color: #8e918f;
+  }
+
+  .google-auth-custom-button:hover:not(:disabled) {
+    background: #252627;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-auth-custom-button {
+    transition: none;
+  }
+}

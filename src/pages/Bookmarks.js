@@ -49,6 +49,7 @@ function Bookmarks() {
                 // Preserve bookmark date so we can sort the unified feed chronologically.
                 bookmarkedAt: bookmark.createdAt,
                 id: target._id,
+                publicSlug: target.publicSlug || '',
                 ownerId: target.owner?._id || "",
                 avatar: target.owner?.avatar || defaultAvatar,
                 username: target.owner?.fullName || target.owner?.username || "",
@@ -61,7 +62,7 @@ function Bookmarks() {
                 //   .filter(Boolean),
                 image: (target.media || []).map((m) => typeof m === "string"
                   ? { url: m, mimeType: "image/jpeg" }   // legacy string — assume image
-                  : { url: m?.url, mimeType: m?.mimeType || "image/jpeg" }
+                  : { url: m?.url, mimeType: m?.mimeType || "image/jpeg", posterUrl: m?.posterUrl || m?.thumbnailUrl || "" }
                   ).filter((m) => m.url),
                 price: Number(target.amount),
                 commission: Number(target.commission) || 0,
@@ -95,6 +96,7 @@ function Bookmarks() {
                 // Preserve bookmark date so we can sort the unified feed chronologically.
                 bookmarkedAt: bookmark.createdAt,
                 id: target._id,
+                publicSlug: target.publicSlug || '',
                 requesterId: target.requester?._id || "",
                 avatar: target.requester?.avatar || defaultAvatar,
                 username: target.requester?.fullName || target.requester?.username || "",

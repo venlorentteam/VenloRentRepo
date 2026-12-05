@@ -1,0 +1,73 @@
+/* Shared property/request threads: a single indentation level on every screen. */
+.comment-thread {
+  min-width: 0;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.comment-thread .comment-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.comment-thread .comment-actions {
+  flex-wrap: wrap;
+}
+
+.comment-thread-replies {
+  margin-left: 24px;
+  padding-left: 12px;
+  border-left: 2px solid var(--primary-color);
+}
+
+.comment-thread-toggle,
+.reply-composer-context button {
+  background: transparent;
+  border: 0;
+  color: var(--primary-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.comment-reply-address {
+  display: block;
+  color: var(--primary-color);
+  font-size: 0.75rem;
+  margin-top: 6px;
+}
+
+.reply-composer-context {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--primary-color);
+  background: var(--primary-opacity);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.comment-thread-unavailable {
+  padding: 12px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.comment-conversation-error {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-left: 3px solid var(--danger-color);
+  color: var(--danger-color);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 500px) {
+  .comment-thread-replies {
+    margin-left: 12px;
+    padding-left: 8px;
+  }
+}

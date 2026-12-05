@@ -14,12 +14,13 @@ import { IoMdHeartEmpty, IoMdHeart } from "react-icons/io"
 import { FaRegComment, FaBookmark, FaRegBookmark } from 'react-icons/fa'
 import { BsThreeDots } from 'react-icons/bs'
 import { GrLocation } from 'react-icons/gr'
-import { MdIosShare} from 'react-icons/md'
+// import { FiShare2 } from 'react-icons/fi'
+import { IoIosShareAlt } from "react-icons/io";
 import { LuBuilding2 } from 'react-icons/lu'
 import { API_BASE } from '../config/api'
-
-// Helper to determine if a media item is a video based on its MIME type.
-const isVideo = (mimeType = "") => mimeType.startsWith("video/")
+import { buildPublicListingUrl, sharePublicListing } from '../utils/shareListing'
+import { getVideoPosterUrl, isVideoMedia } from '../utils/propertyMedia'
+import PropertyVideoPlayer from './PropertyVideoPlayer'
 
 function PropertyCard({
   id = "",
@@ -41,13 +42,14 @@ function PropertyCard({
   likes = "0",
   likedByMe = null,
   liked = null,
-  comments = "532",
+  comments = 0,
   bookmarked = false,
   description = "Self contained apartment, with steady water and light...",
   onOrder,
   isOrdered = false,
   isUnavailable = false,
   propertyId = "",
+  publicSlug = "",
   onDelete,
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -63,6 +65,8 @@ function PropertyCard({
   const [isReportOpen, setIsReportOpen] = useState(false)
   const [deleteSuccess, setDeleteSuccess] = useState("")
   const [deleteError, setDeleteError] = useState("")
+  const [shareMessage, setShareMessage] = useState("")
+  const [showShareLink, setShowShareLink] = useState(false)
 
   const currentUserId = (() => {
     try {
@@ -183,6 +187,31 @@ function PropertyCard({
     if (onOrder) onOrder()// Navigates to order page or open order modal
   }
 
+  const handleShare = async () => {
+    const listingUrl = buildPublicListingUrl(publicSlug || resolvedPropertyId)
+    const result = await sharePublicListing({
+      title: `${category} in ${location} | VenloRent`,
+      text: 'View this property on VenloRent.',
+      url: listingUrl,
+    })
+
+    if (result === 'cancelled') return
+
+    setShowShareLink(result === 'manual' || result === 'unavailable')
+    setShareMessage(
+      result === 'shared'
+        ? 'Listing shared.'
+        : result === 'copied'
+          ? 'Link copied.'
+          : 'Copy the listing link below.'
+    )
+  }
+
+  const shareFromMenu = async () => {
+    closeModal()
+    await handleShare()
+  }
+
   return (
     <>
       <article className="property-card">
@@ -231,16 +260,13 @@ function PropertyCard({
               className="property-swiper"
             >
               {image.map((media, i) => (
-                <SwiperSlide key={i}>
-                  {isVideo(media.mimeType) ? (
-                    <video
+                <SwiperSlide key={i} className="property-media-slide">
+                  {isVideoMedia(media) ? (
+                    <PropertyVideoPlayer
                       src={media.url}
-                      className="property-image"
-                      controls
-                      muted
-                      playsInline
-                      preload="metadata"  // loads thumbnail frame without downloading full video
-                      aria-label={`Property video ${i + 1}`}
+                      poster={getVideoPosterUrl(media)}
+                      className="property-card-video"
+                      ariaLabel={`Property video ${i + 1}`}
                     />
                   ) : (
                     <img
@@ -254,15 +280,12 @@ function PropertyCard({
             </Swiper>
           ) : (
             // Single media item — no swiper needed
-            isVideo(image[0].mimeType) ? (
-              <video
+            isVideoMedia(image[0]) ? (
+              <PropertyVideoPlayer
                 src={image[0].url}
-                className="property-image property-image-single"
-                controls
-                muted
-                playsInline
-                preload="metadata"
-                aria-label="Property video"
+                poster={getVideoPosterUrl(image[0])}
+                className="property-card-video property-image-single"
+                ariaLabel="Property video"
               />
             ) : (
               <img
@@ -333,9 +356,17 @@ function PropertyCard({
               <FaRegComment aria-hidden="true" />
               <span>{commentCount}</span>
             </button>
-            <button className="property-activity-item" aria-label="Share listing">
-              <MdIosShare aria-hidden="true" />
+            <button
+              type="button"
+              className="property-activity-item"
+              onClick={handleShare}
+              aria-label="Share listing"
+            >
+              <IoIosShareAlt aria-hidden="true" />
             </button>
+            <span className="property-share-status" role="status">
+              {shareMessage}
+            </span>
           </div>
           <button
             className="property-bookmark-btn"
@@ -349,6 +380,18 @@ function PropertyCard({
             )}
           </button>
         </div>
+
+        {showShareLink && (
+          <div className="property-share-fallback">
+            <label htmlFor={`listing-share-${resolvedPropertyId}`}>Listing link</label>
+            <input
+              id={`listing-share-${resolvedPropertyId}`}
+              readOnly
+              value={buildPublicListingUrl(publicSlug || resolvedPropertyId)}
+              onFocus={event => event.target.select()}
+            />
+          </div>
+        )}
 
         {/* Description */}
         {description && (
@@ -376,7 +419,7 @@ function PropertyCard({
               >
                 Delete listing
               </button>
-              <button className="property-modal-link" onClick={() => { closeModal() }}>
+              <button className="property-modal-link" onClick={shareFromMenu}>
                 Share
               </button>
             </>
@@ -391,7 +434,7 @@ function PropertyCard({
               <button className="property-modal-link" onClick={() => { toggleBookmark(); closeModal() }}>
                 {isBookmarked ? "Remove from favorites" : "Add to favorites"}
               </button>
-              <button className="property-modal-link" onClick={closeModal}>
+              <button className="property-modal-link" onClick={shareFromMenu}>
                 Share
               </button>
               <Link to={`/profile/${ownerId}`} className="property-modal-link">
@@ -420,7 +463,7 @@ function PropertyCard({
           isVerified,
           isPremium,
         }}
-        onAddComment={() => setCommentCount((prev) => prev + 1)}
+        onCountChange={setCommentCount}
       />
     </>
   )

@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom'
 import { Modal, ReportModal } from '../exports'
 import { AgentBadge, PremiumBadge } from './Badges'
 import RequestResponsesModal from './RequestResponsesModal'
+import './PropertyCard.css'
 import './RequestCard.css'
-import { MdIosShare } from "react-icons/md"
 import { API_BASE } from '../config/api'
+import { buildPublicRequestUrl, sharePublicContent } from '../utils/shareListing'
 
 // === Icons — same libraries as PropertyCard.jsx ==================
 import { FaBookmark, FaRegBookmark, FaRegComment } from 'react-icons/fa'
@@ -16,6 +17,7 @@ import { GrLocation } from 'react-icons/gr'
 import { TbHomeSearch } from 'react-icons/tb'
 import { LuBanknote, LuClock } from 'react-icons/lu'
 import { LuBuilding2 } from 'react-icons/lu'
+import { IoIosShareAlt } from "react-icons/io";
 
 function RequestCard({
   id = '',
@@ -34,10 +36,12 @@ function RequestCard({
   likedByMe = null,
   liked = null,
   responseCount = '0',
+  discussionCount = '0',
   agentResponses = [],
   discussionItems = [],
   bookmarked = false,
   requestId = '',
+  publicSlug = '',
   expired = false,
   daysLeft = null,
   currentUserIsAgent = false,
@@ -55,6 +59,10 @@ function RequestCard({
   const [likeCount, setLikeCount] = useState(Number(likes) || 0)
   const [isLiking, setIsLiking] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
+  const [responsesTotal, setResponsesTotal] = useState(Number(responseCount) || 0)
+  const [discussionTotal, setDiscussionTotal] = useState(Number(discussionCount) || 0)
+  const [shareMessage, setShareMessage] = useState('')
+  const [showShareLink, setShowShareLink] = useState(false)
   const [deleteSuccess, setDeleteSuccess] = useState("")
   const [deleteError, setDeleteError] = useState("")
   //const [error, setError] = useState(null)
@@ -91,27 +99,45 @@ function RequestCard({
     }
   }
 
-  // Report handler
-  // const handleReport = async () => {
-  //   const token = localStorage.getItem("token")
-  //   if (!token) return
-  //   try {
-  //     await axios.post(
-  //       `${API_BASE}/requests/${resolvedRequestId}/report`,
-  //       { reason: "Reported by user" },
-  //       { headers: { Authorization: `Bearer ${token}` } }
-  //     )
-  //     closeModal()
-  //     alert("Report submitted.")
-  //   } catch (err) {
-  //     console.error("Failed to report:", err)
-  //   }
-  // }
-
   // Keep bookmark state in sync when the parent updates.
   useEffect(() => {
     setIsBookmarked(!!bookmarked)
   }, [bookmarked])
+
+  // Parent feeds can refresh independently of the open modal, so keep the
+  // card's cached totals aligned with the latest API payload.
+  useEffect(() => {
+    setResponsesTotal(Number(responseCount) || 0)
+  }, [responseCount])
+
+  useEffect(() => {
+    setDiscussionTotal(Number(discussionCount) || 0)
+  }, [discussionCount])
+
+  const handleShare = async () => {
+    const requestUrl = buildPublicRequestUrl(publicSlug || resolvedRequestId)
+    const result = await sharePublicContent({
+      title: `Property request in ${location || 'Nigeria'} | VenloRent`,
+      text: 'View this property request on VenloRent.',
+      url: requestUrl,
+    })
+
+    if (result === 'cancelled') return
+
+    setShowShareLink(result === 'manual' || result === 'unavailable')
+    setShareMessage(
+      result === 'shared'
+        ? 'Request shared.'
+        : result === 'copied'
+          ? 'Link copied.'
+          : 'Copy the request link below.'
+    )
+  }
+
+  const shareFromMenu = async () => {
+    closeModal()
+    await handleShare()
+  }
 
   const toggleLike = async () => {
     if (!resolvedRequestId || isLiking) return
@@ -252,9 +278,7 @@ function RequestCard({
         <div className="property-activity">
           <div className="property-activity-left">
 
-            {/* View count — passive, not tappable
-                Rendered as <span> not <button> — no interaction intended.
-                .property-activity-item from PropertyCard.css for consistent sizing */}
+            {/* Like control uses the same activity styling as PropertyCard. */}
             <button
               className="property-activity-item"
               onClick={toggleLike}
@@ -271,29 +295,26 @@ function RequestCard({
             {/* Opens RequestResponsesModal showing both agent offers and the discussion lane*/}
             <button
               className={`property-activity-item request-see-responses
-                ${responseCount !== '0' ? 'request-see-responses--has-responses' : ''}
+                ${responsesTotal + discussionTotal > 0 ? 'request-see-responses--has-responses' : ''}
               `}
               onClick={openResponses}
-              aria-label={`See ${responseCount} responses`}
+              aria-label={`See ${responsesTotal} agent responses and ${discussionTotal} discussion comments`}
             >
               <FaRegComment aria-hidden="true" />
-              <span>
-                {!expired 
-                  ? responseCount === '0'
-                    ? 'Add 1st'
-                    : `${responseCount}`
-                    : null
-                }
-              </span>
+              <span>{responsesTotal + discussionTotal}</span>
             </button>
 
             {/* Share — .property-activity-item from PropertyCard.css */}
             <button
               className="property-activity-item"
+              onClick={handleShare}
               aria-label="Share this request"
             >
-              <MdIosShare aria-hidden="true" />
+              <IoIosShareAlt aria-hidden="true" />
             </button>
+            <span className="property-share-status" role="status">
+              {shareMessage}
+            </span>
           </div>
 
           {/* Right group — bookmark */}
@@ -311,6 +332,18 @@ function RequestCard({
             </button>
           </div>
         </div>
+
+        {showShareLink && (
+          <div className="property-share-fallback">
+            <label htmlFor={`request-share-${resolvedRequestId}`}>Request link</label>
+            <input
+              id={`request-share-${resolvedRequestId}`}
+              readOnly
+              value={buildPublicRequestUrl(publicSlug || resolvedRequestId)}
+              onFocus={event => event.target.select()}
+            />
+          </div>
+        )}
 
         {/* == EXPIRY FOOTER=======================*/}
         <div className="request-expiry">
@@ -350,7 +383,7 @@ function RequestCard({
               >
                 Delete request
               </button>
-              <button className="property-modal-link" onClick={() => { closeModal() }}>
+              <button className="property-modal-link" onClick={shareFromMenu}>
                 Share
               </button>
             </>
@@ -365,7 +398,7 @@ function RequestCard({
               <button className="property-modal-link" onClick={() => { toggleBookmark(); closeModal() }}>
                 {isBookmarked ? "Remove from favorites" : "Add to favorites"}
               </button>
-              <button className="property-modal-link" onClick={closeModal}>
+              <button className="property-modal-link" onClick={shareFromMenu}>
                 Share
               </button>
               <Link to={`/profile/${requesterId}`} className="property-modal-link">
@@ -388,32 +421,14 @@ function RequestCard({
         onClose={closeResponses}
         requestId={resolvedRequestId}
         agentResponses={agentResponses}
+        responseCount={responsesTotal}
         discussionItems={discussionItems}
         isExpired={expired}
         currentUserIsAgent={currentUserIsAgent}
-        onAddResponse={(data) => {
-          if (!resolvedRequestId) return
-          // Keep base URL aligned with existing auth endpoints (no /api prefix).
-          const token = localStorage.getItem("token")
-          axios.post(
-            `${API_BASE}/requests/${resolvedRequestId}/agent-responses`,
-            data,
-            { headers: { Authorization: `Bearer ${token}` } }
-          ).catch((err) => {
-            
-          })
-        }}
-        onAddComment={(text) => {
-          if (!resolvedRequestId) return
-          // Keep base URL aligned with existing auth endpoints (no / api prefix).
-          const token = localStorage.getItem("token")
-          axios.post(
-            `${API_BASE}/requests/${resolvedRequestId}/discussions`,
-            { text },
-            { headers: { Authorization: `Bearer ${token}` } }
-          ).catch((err) => {
-            
-          })
+        isAuthenticated={Boolean(currentUserId)}
+        onCountsChange={({ responses: nextResponses, discussions: nextDiscussions }) => {
+          setResponsesTotal(nextResponses)
+          setDiscussionTotal(nextDiscussions)
         }}
       />
     </>

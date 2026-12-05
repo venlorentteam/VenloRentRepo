@@ -1,14 +1,14 @@
 .prelim-footer {
   width: 100%;
-  padding: var(--spacing-lg) var(--spacing-md);
+  padding: var(--spacing-lg) var(--public-gutter);
   background-color: transparent;
   border-top: 1px solid var(--border-color);
   margin-top: auto; /* Push to bottom if using flexbox layout */
 }
 
 .footer-content {
-  width: min(1800px, 100%);
-  max-width: 1800px;
+  width: min(var(--public-max-width), 100%);
+  max-width: var(--public-max-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -103,7 +103,7 @@
 
 @media (max-width: 500px) {
   .prelim-footer {
-    padding: var(--spacing-md) var(--spacing-sm);
+    padding: var(--spacing-md) var(--public-gutter);
   }
   
   .footer-links {

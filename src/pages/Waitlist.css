@@ -13,7 +13,7 @@
 .waitlist-topbar,
 .waitlist-shell,
 .waitlist-values {
-  width: min(1180px, calc(100% - 24px));
+  width: min(1180px, calc(100% - 2 * var(--public-gutter)));
   margin: 0 auto;
 }
 

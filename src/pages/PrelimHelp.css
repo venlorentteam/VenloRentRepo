@@ -60,7 +60,7 @@
 }
 
 .help-main {
-  width: min(1120px, 92%);
+  width: min(1120px, calc(100% - 2 * var(--public-gutter)));
   margin: var(--spacing-xl) auto var(--spacing-2xl);
   display: grid;
   gap: var(--spacing-md);
@@ -242,7 +242,7 @@
 
 @media (max-width: 640px) {
   .help-main {
-    width: 94%;
+    width: calc(100% - 2 * var(--public-gutter));
     margin-top: var(--spacing-md);
   }
 

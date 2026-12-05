@@ -32,6 +32,36 @@
   padding-bottom: 0;
 }
 
+/* Each tab panel owns the scrollable list and footer as one flex column. */
+.rrm-tab-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rrm-sign-in-button {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--primary-opacity);
+  color: var(--primary-color);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rrm-submit-error {
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--danger-color);
+  background: var(--danger-pale);
+  color: var(--danger-color);
+  font-size: var(--font-xs);
+}
+
 /* ── TAB BAR ───────────────────────────────────────────────────
    Sits inside .comments-header, below the title.
    Replaces .comments-count for this modal.

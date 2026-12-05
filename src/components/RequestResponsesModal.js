@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import axios from 'axios'
 import { SearchBar, Modal } from '../exports'
 import { AgentBadge, PremiumBadge } from './Badges'
 import { FaXmark } from 'react-icons/fa6'
-import { IoMdHeartEmpty, IoMdHeart } from 'react-icons/io'
+import CommentConversation from './CommentConversation'
 import { GrLocation } from 'react-icons/gr'
 import { FiHome } from 'react-icons/fi'
 import { useNavigate} from 'react-router-dom'
@@ -131,7 +131,7 @@ function AgentResponseItem({ item }) {
   // == Handle listing chip open (navigate to listing details) ==
   const openListing = (snapshot) => {
     if (snapshot?.listingId) {
-      navigate(`/listing/${snapshot.listingId}/order`)
+      navigate(`/listing/${snapshot.listingId}`)
     }
   }
   return (
@@ -161,40 +161,7 @@ function AgentResponseItem({ item }) {
 // =====================================================================
 //  DISCUSSION ITEM
 // =====================================================================
-function DiscussionItem({ item, isLiked, onToggleLike }) {
-  return (
-    <div className="comment-item">
-      <img
-        src={item.avatar || defaultAvatar}
-        alt={`${item.name}'s avatar`}
-        className="comment-avatar"
-      />
-      <div className="comment-content">
-        <div className="comment-user-info">
-          <div className="comment-name-row">
-            <span className="comment-name">{item.name}</span>
-            {item.isAgent && <AgentBadge />}
-            {item.isPremium && <PremiumBadge />}
-          </div>
-          <span className="comment-handle">{item.handle}</span>
-        </div>
-        <p className="comment-text">{item.comment}</p>
-        <div className="comment-actions">
-          <span className="comment-time">{timeAgo(item.time)}</span>
-          <span className="comment-likes">{item.likeCount} likes</span>
-          <button className="comment-reply-btn">Reply</button>
-        </div>
-      </div>
-      <button
-        className="comment-like-btn"
-        onClick={() => onToggleLike(item.id)}
-        aria-label={isLiked ? 'Unlike' : 'Like'}
-      >
-        {isLiked ? <IoMdHeart className="liked" /> : <IoMdHeartEmpty />}
-      </button>
-    </div>
-  )
-}
+// Discussion rows now use the shared CommentConversation.
 
 // ========================================
 //  MAIN COMPONENT — RequestResponsesModal
@@ -203,18 +170,26 @@ function RequestResponsesModal({
   isOpen,
   onClose,
   agentResponses  = [],
+  responseCount = agentResponses.length,
   discussionItems = [],
   onAddResponse,
-  onAddComment,
+  // onAddComment: discussion persistence now belongs to CommentConversation.
   requestId,
   isExpired = false,
+  inactiveLabel = 'expired',
   currentUserIsAgent  = false,
+  // Authentication is checked by the shared conversation.
+  initialTab = 'agents',
+  onCountsChange,
 }) {
+  const countsChangeRef = useRef(onCountsChange)
   const [activeTab, setActiveTab] = useState('agents')
   const [responses, setResponses] = useState([])
-  const [discussion, setDiscussion] = useState([])
+  const [discussionCount, setDiscussionCount] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
+  const [submitError, setSubmitError] = useState("")
+  const [hasLoaded, setHasLoaded] = useState(false)
 
   // Listing attachment state
   const [isAttachOpen, setIsAttachOpen] = useState(false)
@@ -222,23 +197,36 @@ function RequestResponsesModal({
   const [isListingLoading, setIsListingLoading] = useState(false)
   const [selectedListing, setSelectedListing] = useState(null)
 
-  // Liked discussion comments
-  const [likedItems, setLikedItems] = useState(new Set())
-
-  // == Fetch responses & discussion when modal opens =============
   useEffect(() => {
+    countsChangeRef.current = onCountsChange
+  }, [onCountsChange])
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab)
+      return
+    }
+
+    setIsAttachOpen(false)
+    setSelectedListing(null)
+    setSubmitError("")
+  }, [initialTab, isOpen])
+
+  // Offers and discussions load independently; one failure does not block both.
+  useEffect(() => {
+    const controller = new AbortController()
     const fetchData = async () => {
       if (!isOpen || !requestId) return
       setIsLoading(true)
       setError("")
+      setHasLoaded(false)
+      setDiscussionCount(null)
       try {
         const token = localStorage.getItem("token")
         const headers = token ? { Authorization: `Bearer ${token}` } : {}
 
-        const [resResponses, resComments] = await Promise.all([
-          axios.get(`${API_BASE}/requests/${requestId}/agent-responses`, { headers }),
-          axios.get(`${API_BASE}/requests/${requestId}/discussions`, { headers }),
-        ])
+        const resResponses = await axios.get(`${API_BASE}/requests/${requestId}/agent-responses`, { headers, signal: controller.signal })
+        if (controller.signal.aborted) return
 
         const mappedResponses = (resResponses.data.items || []).map((r) => ({
           id: r._id,
@@ -251,30 +239,17 @@ function RequestResponsesModal({
           time: r.createdAt,
         }))
 
-        const mappedDiscussion = (resComments.data.items || []).map((d) => ({
-          id: d._id,
-          avatar: d.author?.avatar,
-          name: d.author?.fullName || d.author?.username,
-          handle: d.author?.username ? `@${d.author.username}` : "",
-          isAgent: d.author?.role === "agent" || d.author?.kycStatus === "verified",
-          isPremium: d.author?.plan === "premium",
-          comment: d.text,
-          likeCount: d.likeCount || 0,
-          likedByMe: !!d.likedByMe,
-          time: d.createdAt,
-        }))
-
         setResponses(mappedResponses)
-        setDiscussion(mappedDiscussion)
-        setLikedItems(new Set(mappedDiscussion.filter((d) => d.likedByMe).map((d) => d.id)))
+        setHasLoaded(true)
       } catch (err) {
-        setError(err?.response?.data?.message || "Failed to load responses")
+        if (!controller.signal.aborted) setError(err?.response?.data?.message || "Failed to load responses")
       } finally {
-        setIsLoading(false)
+        if (!controller.signal.aborted) setIsLoading(false)
       }
     }
 
     fetchData()
+    return () => controller.abort()
   }, [isOpen, requestId])
 
   // === Fetch agent's own listings when picker opens ======================
@@ -311,42 +286,16 @@ function RequestResponsesModal({
     myListing()
   }, [isAttachOpen])
 
-  // === Like / unlike ====
-  const toggleLike = async (itemId) => {
-    if (!itemId) return
-    const nextLiked = !likedItems.has(itemId)
-    setLikedItems((prev) => {
-      const next = new Set(prev)
-      next.has(itemId) ? next.delete(itemId) : next.add(itemId)
-      return next
-    })
-    setDiscussion((prev) =>
-      prev.map((item) =>
-        item.id === itemId
-          ? { ...item, likeCount: Math.max(0, (item.likeCount || 0) + (nextLiked ? 1 : -1)) }
-          : item
-      )
-    )
-    const token = localStorage.getItem("token")
-    if (!token) return
-    try {
-      await axios.post(
-        `${API_BASE}/discussions/${itemId}/like`,
-        { liked: nextLiked },
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-    } catch (err) {
-      console.error("Failed to like discussion:", err)
-    }
-  }
+  // Comment persistence and likes live in useCommentFeed.
 
   // === Submit agent response ==========
   const handleAddResponse = async (text) => {
     if (!text?.trim()) return
+    setSubmitError("")
 
     if (requestId) {
       const token = localStorage.getItem("token")
-      if (!token) return
+      if (!token) return false
       try {
         const res = await axios.post(
           `${API_BASE}/requests/${requestId}/agent-responses`,
@@ -376,62 +325,47 @@ function RequestResponsesModal({
             listingSnapshot: created.listingSnapshot,
             time: created.createdAt,
           }
-          setResponses((prev) => [mapped, ...prev])
+          const nextResponses = [mapped, ...responses]
+          setResponses(nextResponses)
           setSelectedListing(null) // clear after posting
+          onCountsChange?.({
+            responses: res.data?.counts?.responses ?? nextResponses.length,
+            discussions: res.data?.counts?.discussions ?? discussionCount,
+          })
         }
       } catch (err) {
-        console.error("Failed to add response:", err)
+        setSubmitError(err?.response?.data?.message || "Unable to add your response.")
+        return false
       }
-      return
+      return true
     }
     onAddResponse?.({ text })
   }
 
-  // === Submit discussion comment ======================
-  const handleAddComment = async (text) => {
-    if (!text?.trim()) return
-
-    if (requestId) {
-      const token = localStorage.getItem("token")
-      if (!token) return
-      try {
-        const res = await axios.post(
-          `${API_BASE}/requests/${requestId}/discussions`,
-          { text },
-          { headers: { Authorization: `Bearer ${token}` } }
-        )
-        const created = res.data.comment
-        if (created) {
-          const mapped = {
-            id: created._id,
-            avatar: created.author?.avatar,
-            name: created.author?.fullName || created.author?.username,
-            handle: created.author?.username ? `@${created.author.username}` : "",
-            isAgent: created.author?.role === "agent" || created.author?.kycStatus === "verified",
-            isPremium: created.author?.plan === "premium",
-            comment: created.text,
-            likeCount: created.likeCount || 0,
-            time: created.createdAt,
-          }
-          setDiscussion((prev) => [mapped, ...prev])
-        }
-      } catch (err) {
-        console.error("Failed to add discussion comment:", err)
-      }
-      return
+  useEffect(() => {
+    // A failed offer fetch must not stop a successfully saved discussion count
+    // from reaching the card. Preserve its known offer total in that case.
+    if (isOpen && discussionCount !== null) {
+      countsChangeRef.current?.({
+        responses: hasLoaded ? responses.length : responseCount,
+        discussions: discussionCount,
+      })
     }
-    onAddComment?.(text)
-  }
+  }, [isOpen, hasLoaded, responses.length, responseCount, discussionCount])
 
   if (!isOpen) return null
 
-  const displayResponses  = responses.length  > 0 ? responses  : agentResponses
-  const displayDiscussion = discussion.length > 0 ? discussion : discussionItems
+  const displayResponses = hasLoaded ? responses : agentResponses
 
   return (
     <>
       <div className="comments-overlay" onClick={onClose} />
-      <div className="comments-modal rrm-modal">
+      <div
+        className="comments-modal rrm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="request-responses-title"
+      >
 
         {/* Close button */}
         <button
@@ -444,11 +378,13 @@ function RequestResponsesModal({
 
         {/* Header + tab bar */}
         <div className="comments-header">
-          <h3 className="comments-title">Responses</h3>
+          <h3 className="comments-title" id="request-responses-title">Responses</h3>
 
           <div className="rrm-tab-bar" role="tablist">
             <button
               role="tab"
+              id="request-agent-responses-tab"
+              aria-controls="request-agent-responses-panel"
               aria-selected={activeTab === 'agents'}
               className={`rrm-tab ${activeTab === 'agents' ? 'rrm-tab--active' : ''}`}
               onClick={() => setActiveTab('agents')}
@@ -462,13 +398,15 @@ function RequestResponsesModal({
 
             <button
               role="tab"
+              id="request-discussion-tab"
+              aria-controls="request-discussion-panel"
               aria-selected={activeTab === 'discussion'}
               className={`rrm-tab ${activeTab === 'discussion' ? 'rrm-tab--active' : ''}`}
               onClick={() => setActiveTab('discussion')}
             >
               Discussion
               <span className="rrm-tab-count rrm-tab-count--discussion">
-                {displayDiscussion.length}
+                {discussionCount ?? discussionItems.length}
               </span>
             </button>
           </div>
@@ -476,7 +414,12 @@ function RequestResponsesModal({
 
         {/* === AGENT OFFERS TAB === */}
         {activeTab === 'agents' && (
-          <>
+          <div
+            className="rrm-tab-panel"
+            role="tabpanel"
+            id="request-agent-responses-panel"
+            aria-labelledby="request-agent-responses-tab"
+          >
             <div className="comments-list">
               {isLoading ? (
                 <p className="comment-time">Loading responses…</p>
@@ -492,7 +435,7 @@ function RequestResponsesModal({
             <div className="comments-input-section rrm-agent-footer">
               {isExpired ? (
                 <p className="rrm-footer-note rrm-footer-note--expired">
-                  This request has expired. New agent offers can no longer be submitted.
+                  This request is {inactiveLabel}. New agent offers can no longer be submitted.
                 </p>
               ) : currentUserIsAgent ? (
                 <>
@@ -551,47 +494,38 @@ function RequestResponsesModal({
                 </p>
               )}
             </div>
-          </>
+          </div>
         )}
 
         {/* === DISCUSSION TAB === */}
-        {activeTab === 'discussion' && (
-          <>
+        {isOpen && (
+          <div
+            className="rrm-tab-panel"
+            role="tabpanel"
+            hidden={activeTab !== 'discussion'}
+            style={activeTab !== 'discussion' ? { display: 'none' } : undefined}
+            id="request-discussion-panel"
+            aria-labelledby="request-discussion-tab"
+          >
             <div className="rrm-discussion-note">
               Open discussion, tips, questions, and experiences from the community
             </div>
 
-            <div className="comments-list">
-              {isLoading ? (
-                <p className="comment-time">Loading discussion…</p>
-              ) : error ? (
-                <p className="comment-time">{error}</p>
-              ) : displayDiscussion.length === 0 ? (
-                <p className="comment-time">No discussion yet. Be the first to start a conversation.</p>
-              ) : displayDiscussion.map((item) => (
-                <DiscussionItem
-                  key={item.id}
-                  item={item}
-                  isLiked={likedItems.has(item.id)}
-                  onToggleLike={toggleLike}
-                />
-              ))}
-            </div>
+            {/* Keep offers separate while sharing property/request discussion behavior. */}
+            <CommentConversation
+              key={requestId}
+              endpoint={requestId ? '/requests/' + requestId + '/discussions' : null}
+              likeEndpoint="discussions"
+              readOnly={isExpired}
+              readOnlyMessage={'This request is ' + inactiveLabel + '. Discussion is now read-only.'}
+              placeholder="Add to the discussion..."
+              onCountChange={setDiscussionCount}
+            />
+          </div>
+        )}
 
-            <div className="comments-input-section">
-              {isExpired ? (
-                <p className="rrm-footer-note rrm-footer-note--expired">
-                  This request has expired. Discussion is now read-only.
-                </p>
-              ) : (
-                <SearchBar
-                  placeholder="Add to the discussion…"
-                  mode="message"
-                  onSearch={handleAddComment}
-                />
-              )}
-            </div>
-          </>
+        {submitError && (
+          <p className="rrm-submit-error" role="alert">{submitError}</p>
         )}
       </div>
 

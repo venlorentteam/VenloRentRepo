@@ -9,6 +9,7 @@ const titleForPath = (pathname) => {
   if (pathname === '/') return 'Home'
   if (pathname === '/login') return 'Log In'
   if (pathname === '/register') return 'Create Account'
+  if (pathname === '/register/google') return 'Complete Google Signup'
   if (pathname === '/email-auth') return 'Verify Email'
   if (pathname === '/password-recovery') return 'Recover Password'
   if (pathname === '/password-reset') return 'Reset Password'
@@ -57,6 +58,7 @@ const titleForPath = (pathname) => {
   if (pathname === '/kyc-completed') return 'Verification Status'
   if (pathname === '/onboarding') return 'Get Started'
   if (pathname.startsWith('/listing/')) return null
+  if (pathname.startsWith('/request/')) return null
   return 'Page Not Found'
 }
 
@@ -76,6 +78,7 @@ function App() {
         <Route path="/" element={<Pages.LandingPage />} />
         <Route path="/login" element={<Pages.Login />} />
         <Route path="/register" element={<Pages.Register />} />
+        <Route path="/register/google" element={<Pages.GoogleSignup />} />
         <Route path="/dashboard" element={<Pages.ProtectedRoute><Pages.Dashboard /></Pages.ProtectedRoute>} />
         <Route path="/account" element={<Pages.ProtectedRoute><Pages.Account /></Pages.ProtectedRoute>} >
           <Route index element={<Pages.ProtectedRoute><Pages.SettingsMenu /></Pages.ProtectedRoute>} /> {/* Default settings menu */}
@@ -111,6 +114,7 @@ function App() {
         <Route path="/order-preview" element={<Pages.ProtectedRoute><Pages.OrderPreview /></Pages.ProtectedRoute>} />
         <Route path="/listing/:propertyId/order" element={<Pages.ProtectedRoute><Pages.OrderPreview /></Pages.ProtectedRoute>} />
         <Route path="/listing/:slug" element={<Pages.PublicListing />} />
+        <Route path="/request/:slug" element={<Pages.PublicRequest />} />
         <Route path="/terms" element={<Pages.Terms />} />
         <Route path="/privacy-policy" element={<Pages.PrivacyPolicy />} />
         <Route path="/about" element={<Pages.AboutPage />} />

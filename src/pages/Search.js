@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageSetup, Header, SearchBar, SearchDisplayCard, ClickButton } from '../exports'
 import { FiFilter } from 'react-icons/fi'
 import { RiMessageLine } from 'react-icons/ri'
@@ -105,6 +105,7 @@ const mapItemToCardProps = (item) => {
   // _type === "request"
   return {
     id: item._id,
+    publicSlug: item.publicSlug || "",
     _type: "request",
     username: item.requester?.username ? `@${item.requester.username}` : "",
     agentName: item.requester?.fullName || item.requester?.username || "",
@@ -136,10 +137,17 @@ const mapItemToCardProps = (item) => {
 function Search() {
   const navigate = useNavigate()
   // Query state 
+  const [searchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState("")
   const [activeType, setActiveType] = useState("listing") // "listing" | "request" | "all"
   const [sort, setSort] = useState("relevance")
-  const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const [filters, setFilters] = useState(() => ({
+    ...INITIAL_FILTERS,
+    location: searchParams.get('location') || '',
+    listingType: LISTING_TYPE_OPTIONS.some(option => option.value === searchParams.get('listingType'))
+      ? searchParams.get('listingType')
+      : '',
+  }))
   const [showFilters, setShowFilters] = useState(false)
 
   // Result state 
@@ -250,11 +258,14 @@ function Search() {
     setFilters(INITIAL_FILTERS)
   }
 
-  // Open the order preview for listing results.
+  // Open each result through the route intended for its content type.
   const handleResultClick = (item) => {
     if (item._type === "listing") {
       navigate(`/listing/${item.id}/order`)
+      return
     }
+
+    navigate(`/request/${item.publicSlug || item.id}`)
   }
 
   

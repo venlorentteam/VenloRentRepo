@@ -1,133 +1,83 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
-import "../assets/css/global.css"
-import { PrelimFooter } from '../exports'
-import { IoHomeOutline, IoArrowBack, IoSearchOutline, IoMailOutline } from "react-icons/io5"
-import { RiHome6Line } from "react-icons/ri"
-import "./NoMatch.css"
+import { Link } from 'react-router-dom'
+import { IoArrowForward, IoHomeOutline, IoSearchOutline } from 'react-icons/io5'
+import { RiHome6Line } from 'react-icons/ri'
+import { FiHelpCircle, FiCompass } from 'react-icons/fi'
+import LandingPageHeader from '../components/Prelim/LandingPageHeader'
+import PrelimFooter from '../components/Prelim/PrelimFooter'
+import { useAuth } from '../context/AuthProvider'
+import '../assets/css/global.css'
+import './NoMatch.css'
 
 function NoMatch() {
-  const navigate = useNavigate()
-  
-  const handleGoHome = () => {
-    navigate('/dashboard')
-  }
-  
-  const handleGoBack = () => {
-    navigate(-1)
-  }
-  
-  const handleSearch = () => {
-    navigate('/search')
-  }
-
-  const handleContact = () => {
-    navigate('/account/help')
-  }
+  const { user } = useAuth()
 
   return (
-    <>
-      <div className="nomatch-page">
-        {/* Animated Background */}
-        <div className="nomatch-background">
-          <div className="bg-circle bg-circle-1"></div>
-          <div className="bg-circle bg-circle-2"></div>
-          <div className="bg-circle bg-circle-3"></div>
-        </div>
+    <div className="nomatch-page">
+      <LandingPageHeader />
 
-        <div className="nomatch-container">
-          {/* Main Content Card */}
-          <div className="nomatch-content">
-            {/* Error Code Display */}
-            <div className="error-code-display">
-              <h1 className="error-code">404</h1>
-              <div className="error-code-underline"></div>
-            </div>
-
-            {/* Animated House Icon */}
-            <div className="error-icon-wrapper">
-              <div className="error-icon">
+      <main className="nomatch-main" aria-labelledby="nomatch-title">
+        <div className="nomatch-hero">
+          <div className="nomatch-illustration" aria-hidden="true">
+            <div className="nomatch-orbit" />
+            <div className="nomatch-code">
+              <span>4</span>
+              <div className="nomatch-house">
                 <RiHome6Line />
               </div>
-              <div className="icon-pulse"></div>
+              <span>4</span>
             </div>
+            <span className="nomatch-sign">A little off the map</span>
+          </div>
 
-            {/* Error Message */}
-            <div className="error-message">
-              <h2 className="error-title">Oops! Property Not Found</h2>
-              <p className="error-description">
-                Looks like this page has been rented out or demolished. Don't worry, we'll help you find your way back home.
-              </p>
-            </div>
+          <div className="nomatch-copy">
+            <p className="nomatch-eyebrow">404 · PAGE NOT FOUND</p>
+            <h1 id="nomatch-title">Let’s find your way home.</h1>
+            <p className="nomatch-description">
+              This page may have moved, or the link may be incorrect.
+              Your next place is still out there. Let’s get you back to exploring.
+            </p>
 
-            {/* Action Buttons */}
-            <div className="error-actions">
-              <button 
-                className="action-btn primary-btn"
-                onClick={handleGoHome}
+            <div className="nomatch-actions">
+              <Link className="nomatch-button nomatch-button-primary" to="/">
+                <IoHomeOutline aria-hidden="true" />
+                Back to home
+              </Link>
+              <Link
+                className="nomatch-button nomatch-button-secondary"
+                to={user ? '/search' : '/#listings'}
               >
-                <IoHomeOutline />
-                <span>Go to Home</span>
-              </button>
-              
-              <button 
-                className="action-btn secondary-btn"
-                onClick={handleSearch}
-              >
-                <IoSearchOutline />
-                <span>Search Properties</span>
-              </button>
-              
-              <button 
-                className="action-btn outline-btn"
-                onClick={handleGoBack}
-              >
-                <IoArrowBack />
-                <span>Go Back</span>
-              </button>
-            </div>
-
-            {/* Divider */}
-            <div className="content-divider"></div>
-
-            {/* Quick Links */}
-            <div className="quick-links">
-              <p className="quick-links-label">Popular pages:</p>
-              <div className="links-grid">
-                <a href="/dashboard" className="quick-link">
-                  <IoHomeOutline />
-                  <span>Home</span>
-                </a>
-                <a href="/search" className="quick-link">
-                  <IoSearchOutline />
-                  <span>Search</span>
-                </a>
-                <a href="/inbox" className="quick-link">
-                  <IoMailOutline />
-                  <span>Messages</span>
-                </a>
-                <a href="/profile" className="quick-link">
-                  <IoHomeOutline />
-                  <span>Profile</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Help Section */}
-            <div className="help-section">
-              <p className="help-text">
-                Still can't find what you're looking for?{' '}
-                <button onClick={handleContact} className="help-link">
-                  Contact Support
-                </button>
-              </p>
+                <IoSearchOutline aria-hidden="true" />
+                Explore properties
+              </Link>
             </div>
           </div>
         </div>
 
-        <PrelimFooter />
-      </div>
-    </>
+        <nav className="nomatch-resources" aria-label="Helpful destinations">
+          <Link className="nomatch-resource" to="/help">
+            <FiHelpCircle className="nomatch-resource-icon" aria-hidden="true" />
+            <span>
+              <strong>Need a hand?</strong>
+              <span>Find answers in our Help Centre.</span>
+            </span>
+            <IoArrowForward aria-hidden="true" />
+          </Link>
+          <Link className="nomatch-resource" to={user ? '/dashboard' : '/about'}>
+            <FiCompass className="nomatch-resource-icon" aria-hidden="true" />
+            <span>
+              <strong>{user ? 'Return to your dashboard' : 'New to VenloRent?'}</strong>
+              <span>
+                {user ? 'Pick up where you left off.' : 'Get to know your property marketplace.'}
+              </span>
+            </span>
+            <IoArrowForward aria-hidden="true" />
+          </Link>
+        </nav>
+      </main>
+
+      <PrelimFooter />
+    </div>
   )
 }
 
